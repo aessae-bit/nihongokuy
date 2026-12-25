@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nihongokuy Town — Nongkrong & Belajar Bahasa Jepang</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1e2430;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    header {
+      background: rgba(20, 25, 35, 0.92);
+      border-bottom: 2px solid #f472b6;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      z-index: 10;
+    }
+    .brand { font-weight: 800; color: #f9a8d4; display: flex; align-items: center; gap: 6px; }
+    .stats { display: flex; gap: 10px; align-items: center; }
+    .badge {
+      background: #2d3748;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid #4a5568;
+    }
+    .yen { color: #fde047; }
+
+    /* GAME WORLD */
+    #world {
+      position: relative;
+      flex: 1;
+      background:
+        radial-gradient(circle at 20% 20%, #86efac 0%, #4ade80 35%, #22c55e 100%);
+      overflow: hidden;
+    }
+    /* Path / Lantai Kafe */
+    .cafe-floor {
+      position: absolute;
+      left: 8%;
+      top: 12%;
+      width: 84%;
+      height: 52%;
+      background: #fef3c7;
+      border: 6px solid #92400e;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .cafe-sign {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #b91c1c;
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      border: 2px solid #fde047;
+      white-space: nowrap;
+    }
+
+    /* MEJA BELAJAR JLPT */
+    .table {
+      position: absolute;
+      width: 110px;
+      height: 70px;
+      background: #b45309;
+      border: 3px solid #78350f;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 6px 0 #451a03;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .table:active { transform: scale(0.95); }
+    .table small { font-size: 10px; font-weight: 600; color: #fde68a; }
+    #table-n5 { left: 16%; top: 24%; }
+    #table-n4 { left: 45%; top: 24%; transform: translateX(-50%); }
+    #table-n3 { right: 16%; top: 24%; }
+
+    /* POHON SAKURA */
+    .sakura {
+      position: absolute;
+      font-size: 42px;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.2));
+    }
+
+    /* KARAKTER PEMAIN */
+    .player {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+      transition: left 0.08s linear, top 0.08s linear;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .npc .avatar { background: #ec4899; }
+    .name-tag {
+      margin-top: 2px;
+      background: rgba(0,0,0,0.7);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bubble {
+      position: absolute;
+      bottom: 52px;
+      background: #fff;
+      color: #111827;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: #fff transparent transparent;
+    }
+    .bubble .spk {
+      font-size: 14px;
+      background: #e0e7ff;
+      border-radius: 50%;
+      padding: 2px 4px;
+    }
+
+    /* BOTTOM CONTROLS */
+    footer {
+      background: rgba(20, 25, 35, 0.96);
+      border-top: 2px solid #374151;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .chat-row { display: flex; gap: 6px; }
+    .chat-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .btn {
+      background: #ec4899;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-alt { background: #374151; }
+    .btn-alt:active, .btn:active { opacity: 0.8; }
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .emotes { display: flex; gap: 4px; overflow-x: auto; }
+    .dpad { display: flex; gap: 4px; }
+    .dpad button {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: #1f2937;
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* MODAL KUIS */
+    #quiz-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #1f2937;
+      border: 2px solid #f472b6;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .modal-card h3 { color: #f9a8d4; margin-bottom: 8px; }
+    .quiz-word {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .quiz-opts { display: grid; gap: 8px; margin-top: 12px; }
+    .opt-btn {
+      background: #374151;
+      color: #fff;
+      border: 1px solid #4b5563;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn:hover { background: #4b5563; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">🌸 Nihongokuy Town</div>
+    <div class="stats">
+      <div class="badge yen">¥ <span id="yen">100</span></div>
+      <div class="badge">🟢 Online (V1)</div>
+    </div>
+  </header>
+
+  <div id="world">
+    <div class="cafe-floor">
+      <div class="cafe-sign">☕ KAFE NIHONGOKUY (Tap Meja untuk Kuis)</div>
+    </div>
+
+    <!-- Meja Belajar -->
+    <div class="table" id="table-n5" onclick="openQuiz('N5')">
+      Meja N5<small>Kotoba Dasar</small>
+    </div>
+    <div class="table" id="table-n4" onclick="openQuiz('N4')">
+      Meja N4<small>Kaiwa Harian</small>
+    </div>
+    <div class="table" id="table-n3" onclick="openQuiz('N3')">
+      Meja N3<small>Bunpou</small>
+    </div>
+
+    <!-- Dekorasi Pohon Sakura -->
+    <div class="sakura" style="left: 2%; top: 68%;">🌸</div>
+    <div class="sakura" style="right: 3%; top: 70%;">🌸</div>
+    <div class="sakura" style="left: 48%; top: 74%;">⛩️</div>
+
+    <!-- NPC Sensei -->
+    <div class="player npc" style="left: 50%; top: 48%;">
+      <div class="bubble" onclick="speakJP('いらっしゃいませ！一緒に日本語を勉強しましょう！')">
+        いらっしゃいませ！ <span class="spk">🔊</span>
+      </div>
+      <div class="avatar">👩‍🏫</div>
+      <div class="name-tag">Sora Sensei</div>
+    </div>
+
+    <!-- Pemain -->
+    <div class="player" id="me" style="left: 30%; top: 55%;">
+      <div class="bubble" id="my-bubble" style="display:none;" onclick="speakBubble()">
+        <span id="my-bubble-text"></span> <span class="spk">🔊</span>
+      </div>
+      <div class="avatar">🧑‍🎓</div>
+      <div class="name-tag" id="my-name">Kamu</div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="chat-row">
+      <input type="text" id="chat-input" placeholder="Ketik chat (contoh: こんにちは / Ohayou)..." />
+      <button class="btn" onclick="sendChat()">Kirim</button>
+    </div>
+    <div class="action-row">
+      <div class="emotes">
+        <button class="btn btn-alt" onclick="sendQuick('おはようございます！')">Ohayou</button>
+        <button class="btn btn-alt" onclick="sendQuick('お疲れ様です！')">Otsukare</button>
+        <button class="btn btn-alt" onclick="sendQuick('わかりません')">Wakarimasen</button>
+        <button class="btn btn-alt" onclick="sendQuick('やったー！')">Yatta!</button>
+      </div>
+      <div class="dpad">
+        <button onclick="move(-5,0)">◀</button>
+        <button onclick="move(0,-5)">▲</button>
+        <button onclick="move(0,5)">▼</button>
+        <button onclick="move(5,0)">▶</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Kuis Mini-Game -->
+  <div id="quiz-modal">
+    <div class="modal-card">
+      <h3 id="quiz-title">Kuis Meja N5</h3>
+      <div class="quiz-word">
+        <span id="quiz-jp">食べる</span>
+        <button class="btn btn-alt" onclick="speakJP(currentQ.jp)">🔊</button>
+      </div>
+      <p id="quiz-sub" style="font-size:12px; color:#9ca3af;">Apa artinya dalam bahasa Indonesia?</p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <p id="quiz-feedback" style="margin-top:10px; font-weight:700; font-size:13px;"></p>
+      <button class="btn btn-alt" style="margin-top:12px; width:100%;" onclick="closeQuiz()">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // Gerak Karakter
+    let px = 30, py = 55, yen = 100;
+    const me = document.getElementById('me');
+
+    function move(dx, dy) {
+      px = Math.max(5, Math.min(95, px + dx));
+      py = Math.max(12, Math.min(88, py + dy));
+      me.style.left = px + '%';
+      me.style.top = py + '%';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.id === 'chat-input') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a') move(-4, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd') move(4, 0);
+      if (e.key === 'ArrowUp' || e.key === 'w') move(0, -4);
+      if (e.key === 'ArrowDown' || e.key === 's') move(0, 4);
+    });
+
+    // Chat Bubble & Text-to-Speech Bahasa Jepang
+    let lastText = '';
+    let bubbleTimer = null;
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      showBubble(text);
+      input.value = '';
+    }
+
+    function sendQuick(text) {
+      showBubble(text);
+      speakJP(text);
+    }
+
+    function showBubble(text) {
+      lastText = text;
+      const b = document.getElementById('my-bubble');
+      document.getElementById('my-bubble-text').textContent = text;
+      b.style.display = 'flex';
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => { b.style.display = 'none'; }, 7000);
+    }
+
+    function speakBubble() {
+      if (lastText) speakJP(lastText);
+    }
+
+    function speakJP(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    // Bank Soal Kuis Mini-Game (Gampang kamu tambah tiap minggu!)
+    const questions = {
+      N5: [
+        { jp: '食べる (たべる)', ans: 'Makan', opts: ['Makan', 'Minum', 'Tidur'] },
+        { jp: '飲む (のむ)', ans: 'Minum', opts: ['Pergi', 'Minum', 'Baca'] },
+        { jp: 'ありがとう', ans: 'Terima kasih', opts: ['Maaf', 'Terima kasih', 'Permisi'] }
+      ],
+      N4: [
+        { jp: '頑張ってください', ans: 'Semangat ya!', opts: ['Hati-hati', 'Semangat ya!', 'Sampai jumpa'] },
+        { jp: '手伝いましょうか', ans: 'Mau saya bantu?', opts: ['Mau makan?', 'Mau saya bantu?', 'Boleh masuk?'] }
+      ],
+      N3: [
+        { jp: '勉強したのに', ans: 'Padahal sudah belajar', opts: ['Karena belajar', 'Padahal sudah belajar', 'Sambil belajar'] },
+        { jp: 'わけがない', ans: 'Tidak mungkin', opts: ['Tidak mungkin', 'Bukan berarti', 'Harus'] }
+      ]
+    };
+
+    let currentQ = null;
+    function openQuiz(level) {
+      const list = questions[level];
+      currentQ = list[Math.floor(Math.random() * list.length)];
+      document.getElementById('quiz-title').textContent = `Kuis Meja ${level}`;
+      document.getElementById('quiz-jp').textContent = currentQ.jp;
+      document.getElementById('quiz-feedback').textContent = '';
+      const optsDiv = document.getElementById('quiz-opts');
+      optsDiv.innerHTML = '';
+      currentQ.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkAns(opt);
+        optsDiv.appendChild(btn);
+      });
+      document.getElementById('quiz-modal').style.display = 'flex';
+      speakJP(currentQ.jp.split(' ')[0]);
+    }
+
+    function checkAns(opt) {
+      const fb = document.getElementById('quiz-feedback');
+      if (opt === currentQ.ans) {
+        yen += 50;
+        document.getElementById('yen').textContent = yen;
+        fb.style.color = '#4ade80';
+        fb.textContent = 'Benar! +50 Yen 🎉';
+      } else {
+        fb.style.color = '#f87171';
+        fb.textContent = `Kurang tepat, jawabannya: ${currentQ.ans}`;
+      }
+    }
+
+    function closeQuiz() {
+      document.getElementById('quiz-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

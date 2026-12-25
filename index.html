@@ -3,112 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nihongokuy Town — Isometric Hangout & Japanese Learning</title>
+  <title>Nihongokuy Town — Mega Open-World Map</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: #e9efe9;
+      background: #9ae6b4;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
       color: #1f2937;
     }
-    canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 
-    /* TOP PROFILE PILL (Ala Thaloria) */
+    /* TOP PROFILE PILL */
     .top-bar {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      padding: 6px 14px;
-      border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
-      border: 1px solid rgba(0,0,0,0.06);
+      position: fixed; top: 12px; left: 12px;
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      padding: 6px 14px; border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
       z-index: 20;
     }
     .avatar-mini {
       width: 30px; height: 30px; border-radius: 50%;
       background: #3b82f6; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; border: 2px solid #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
     }
-    .user-info { display: flex; flex-direction: column; line-height: 1.15; }
-    .user-name { font-weight: 800; font-size: 12.5px; color: #111827; }
-    .user-sub { font-size: 10.5px; color: #6b7280; font-weight: 600; display: flex; gap: 6px; }
+    .user-name { font-weight: 800; font-size: 12.5px; color: #111827; line-height: 1.1; }
+    .user-sub { font-size: 10.5px; color: #6b7280; font-weight: 700; display: flex; gap: 6px; }
     .yen-pill { color: #b45309; font-weight: 800; }
 
-    /* FLOATING DOCK BAWAH (Ala Thaloria) */
+    /* MINIMAP KANAN ATAS */
+    .minimap-wrap {
+      position: fixed; top: 12px; right: 12px;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+      padding: 6px; border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    #minimap { width: 120px; height: 90px; border-radius: 8px; background: #86efac; display: block; cursor: pointer; }
+    .zoom-row { display: flex; gap: 4px; width: 100%; }
+    .z-btn {
+      flex: 1; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px;
+      font-weight: 800; font-size: 12px; padding: 2px 0; cursor: pointer;
+    }
+
+    /* FLOATING DOCK BAWAH */
     .dock {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      padding: 8px 12px;
-      border-radius: 22px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.12);
-      border: 1px solid rgba(0,0,0,0.06);
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px;
+      background: rgba(255,255,255,0.93); backdrop-filter: blur(10px);
+      padding: 8px 12px; border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.14);
       z-index: 20;
     }
     .dock-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: transparent; border: none; cursor: pointer;
-      width: 56px; transition: transform 0.12s;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: transparent; border: none; cursor: pointer; width: 52px;
     }
     .dock-btn:active { transform: scale(0.92); }
     .dock-icon {
-      width: 42px; height: 42px; border-radius: 14px;
+      width: 40px; height: 40px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; color: #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      font-size: 19px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
     .dock-btn span { font-size: 10px; font-weight: 700; color: #374151; }
     .bg-chat { background: #3b82f6; }
     .bg-emote { background: #f59e0b; }
     .bg-quiz { background: #ec4899; }
-    .bg-voice { background: #10b981; }
-    .bg-share { background: #8b5cf6; }
+    .bg-map { background: #10b981; }
+    .bg-voice { background: #8b5cf6; }
 
-    /* CHAT INPUT POPUP */
+    /* PANEL POPUP */
     .panel {
-      position: fixed;
-      bottom: 104px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255,255,255,0.96);
-      padding: 10px 12px;
-      border-radius: 18px;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.15);
-      display: none;
-      gap: 8px;
-      z-index: 25;
-      width: min(92vw, 380px);
-      border: 1px solid rgba(0,0,0,0.08);
+      position: fixed; bottom: 98px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.97); padding: 10px 12px; border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.16); display: none; gap: 8px;
+      z-index: 25; width: min(92vw, 390px); flex-wrap: wrap; justify-content: center;
     }
     .panel.open { display: flex; }
     .panel input {
-      flex: 1; border: 1px solid #d1d5db; border-radius: 999px;
+      flex: 1; min-width: 180px; border: 1px solid #d1d5db; border-radius: 999px;
       padding: 8px 14px; font-size: 13px; outline: none;
     }
-    .panel button {
-      background: #2563eb; color: #fff; border: none;
-      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer;
+    .panel button.send {
+      background: #2563eb; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .emote-list { flex-wrap: wrap; justify-content: center; }
-    .emote-chip {
+    .chip {
       background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
       padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip-tp { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(17,24,39,0.85); color: #fff; padding: 6px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 30;
     }
 
     /* MODAL KUIS */
@@ -120,73 +114,84 @@
       background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 350px;
       text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
-    .modal-card h3 { color: #db2777; font-size: 16px; margin-bottom: 6px; }
-    .level-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
+    .level-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
     .lvl-btn {
       padding: 4px 12px; border-radius: 999px; border: 1px solid #e5e7eb;
       background: #f3f4f6; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .lvl-btn.active { background: #ec4899; color: #fff; border-color: #ec4899; }
-    .quiz-jp { font-size: 26px; font-weight: 800; color: #111827; margin: 10px 0 4px; }
+    .quiz-jp { font-size: 26px; font-weight: 800; color: #111827; margin: 10px 0 6px; }
     .opt-btn {
       width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; color: #1f2937;
       padding: 10px; border-radius: 12px; font-weight: 700; margin-top: 8px; cursor: pointer;
     }
-    .opt-btn:hover { background: #f3f4f6; }
   </style>
 </head>
 <body>
 
-  <!-- TOP PILL -->
   <div class="top-bar">
     <div class="avatar-mini">🧑‍🎓</div>
-    <div class="user-info">
+    <div>
       <div class="user-name">Nihongokuy Town</div>
       <div class="user-sub">
         <span class="yen-pill">¥ <span id="yen">150</span></span>
-        <span>• Tap tanah untuk jalan</span>
+        <span id="zone-name">• Alun-Alun</span>
       </div>
     </div>
   </div>
 
+  <div class="minimap-wrap">
+    <canvas id="minimap" width="120" height="90"></canvas>
+    <div class="zoom-row">
+      <button class="z-btn" onclick="changeZoom(-0.15)">−</button>
+      <button class="z-btn" onclick="changeZoom(0.15)">+</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
   <canvas id="game"></canvas>
 
   <!-- CHAT PANEL -->
   <div class="panel" id="chat-panel">
     <input type="text" id="chat-input" placeholder="Ketik chat (contoh: こんにちは)..." onkeydown="if(event.key==='Enter') sendChat()" />
-    <button onclick="sendChat()">Kirim</button>
+    <button class="send" onclick="sendChat()">Kirim</button>
   </div>
 
   <!-- EMOTE PANEL -->
-  <div class="panel emote-list" id="emote-panel">
-    <button class="emote-chip" onclick="quickSay('おはようございます！')">Ohayou ☀️</button>
-    <button class="emote-chip" onclick="quickSay('お疲れ様です！')">Otsukare 💪</button>
-    <button class="emote-chip" onclick="quickSay('わかりません')">Wakarimasen 😅</button>
-    <button class="emote-chip" onclick="quickSay('やったー！')">Yatta! 🎉</button>
-    <button class="emote-chip" onclick="quickSay('一緒に勉強しましょう')">Ayo Belajar 🌸</button>
+  <div class="panel" id="emote-panel">
+    <button class="chip" onclick="quickSay('おはようございます！')">Ohayou ☀️</button>
+    <button class="chip" onclick="quickSay('お疲れ様です！')">Otsukare 💪</button>
+    <button class="chip" onclick="quickSay('わかりません')">Wakarimasen 😅</button>
+    <button class="chip" onclick="quickSay('やったー！')">Yatta! 🎉</button>
   </div>
 
-  <!-- FLOATING DOCK -->
+  <!-- FAST TRAVEL PANEL -->
+  <div class="panel" id="tp-panel">
+    <button class="chip chip-tp" onclick="teleport(1100, 850, 'Stasiun')">🚉 Stasiun</button>
+    <button class="chip chip-tp" onclick="teleport(4900, 850, 'Konbini')">🏪 Konbini</button>
+    <button class="chip chip-tp" onclick="teleport(1150, 2250, 'Kafe')">☕ Kafe</button>
+    <button class="chip chip-tp" onclick="teleport(3000, 2250, 'Alun-Alun')">⛲ Alun-Alun</button>
+    <button class="chip chip-tp" onclick="teleport(4850, 2250, 'Baseball')">⚾ Baseball</button>
+    <button class="chip chip-tp" onclick="teleport(1150, 3650, 'Taman Sakura')">🌸 Taman</button>
+    <button class="chip chip-tp" onclick="teleport(4800, 3650, 'Ladang')">🌾 Ladang</button>
+  </div>
+
+  <!-- DOCK -->
   <div class="dock">
     <button class="dock-btn" onclick="togglePanel('chat-panel')">
-      <div class="dock-icon bg-chat">💬</div>
-      <span>Chat</span>
+      <div class="dock-icon bg-chat">💬</div><span>Chat</span>
     </button>
     <button class="dock-btn" onclick="togglePanel('emote-panel')">
-      <div class="dock-icon bg-emote">😊</div>
-      <span>Emote</span>
+      <div class="dock-icon bg-emote">😊</div><span>Emote</span>
     </button>
     <button class="dock-btn" onclick="openQuiz('N5')">
-      <div class="dock-icon bg-quiz">📚</div>
-      <span>Kuis</span>
+      <div class="dock-icon bg-quiz">📚</div><span>Kuis</span>
     </button>
-    <button class="dock-btn" onclick="speakJP('いらっしゃいませ！にほんごくいタウンへようこそ！')">
-      <div class="dock-icon bg-voice">🔊</div>
-      <span>Suara JP</span>
+    <button class="dock-btn" onclick="togglePanel('tp-panel')">
+      <div class="dock-icon bg-map">🗺️</div><span>Peta</span>
     </button>
-    <button class="dock-btn" onclick="copyLink()">
-      <div class="dock-icon bg-share">🔗</div>
-      <span>Bagikan</span>
+    <button class="dock-btn" onclick="speakJP('にほんごくいタウンへようこそ！')">
+      <div class="dock-icon bg-voice">🔊</div><span>Suara</span>
     </button>
   </div>
 
@@ -198,369 +203,448 @@
         <button class="lvl-btn" onclick="openQuiz('N4')">N4</button>
         <button class="lvl-btn" onclick="openQuiz('N3')">N3</button>
       </div>
-      <h3 id="quiz-title">Kuis Kotoba N5</h3>
+      <h3 id="quiz-title" style="color:#db2777;">Kuis Kotoba N5</h3>
       <div class="quiz-jp" id="quiz-jp">食べる</div>
-      <button class="emote-chip" onclick="speakJP(currentQ.jp.split(' ')[0])">🔊 Dengar Suara</button>
+      <button class="chip" onclick="speakJP(currentQ.jp.split(' ')[0])">🔊 Dengar Suara</button>
       <div id="quiz-opts"></div>
       <p id="quiz-feedback" style="margin-top:10px; font-size:13px; font-weight:700;"></p>
-      <button class="opt-btn" style="background:#e5e7eb; margin-top:14px;" onclick="closeQuiz()">Tutup</button>
+      <button class="opt-btn" style="background:#e5e7eb;" onclick="closeQuiz()">Tutup</button>
     </div>
   </div>
 
   <script>
+    const WORLD_W = 6000, WORLD_H = 4500;
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
+    const mm = document.getElementById('minimap');
+    const mctx = mm.getContext('2d');
 
-    let W, H, originX, originY;
-    const GRID_SIZE = 10;
-    const TILE_W = 58;
-    const TILE_H = 29;
+    let zoom = 0.85;
+    let cam = { x: 3000, y: 2250 };
+    let yen = 150;
 
     function resize() {
-      W = canvas.width = window.innerWidth * window.devicePixelRatio;
-      H = canvas.height = window.innerHeight * window.devicePixelRatio;
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
       ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
-      originX = window.innerWidth / 2;
-      originY = window.innerHeight * 0.27;
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // Konversi Koordinat Grid (gx, gy) -> Layar Isometrik (x, y)
-    function iso(gx, gy, gz = 0) {
-      return {
-        x: originX + (gx - gy) * (TILE_W / 2),
-        y: originY + (gx + gy) * (TILE_H / 2) - gz
-      };
+    function changeZoom(d) {
+      zoom = Math.max(0.45, Math.min(1.4, zoom + d));
     }
 
-    // Konversi Layar -> Grid
-    function screenToIso(sx, sy) {
-      const dx = sx - originX;
-      const dy = sy - originY;
-      const gx = (dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2;
-      const gy = (dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2;
-      return { gx, gy };
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { t.style.opacity = '0'; }, 2000);
     }
 
-    // Gambar Kubus / Balok Isometrik (Bikin Efek 2.5D Ala Thaloria)
-    function drawBox(gx, gy, w, d, h, topCol, leftCol, rightCol, z = 0) {
-      const p0 = iso(gx, gy, z);
-      const p1 = iso(gx + w, gy, z);
-      const p2 = iso(gx + w, gy + d, z);
-      const p3 = iso(gx, gy + d, z);
+    // PLAYER & TAP TARGET
+    const player = { x: 3000, y: 2420, tx: 3000, ty: 2420, speed: 6.5, name: 'Kamu', bubble: '', bt: 0, walk: 0 };
+    const sensei = { x: 1150, y: 2300, name: 'Sora Sensei', bubble: 'いらっしゃいませ！' };
+    let tapRing = { x: 0, y: 0, r: 0, a: 0 };
 
-      const t0 = iso(gx, gy, z + h);
-      const t1 = iso(gx + w, gy, z + h);
-      const t2 = iso(gx + w, gy + d, z + h);
-      const t3 = iso(gx, gy + d, z + h);
-
-      // Sisi kiri
-      ctx.fillStyle = leftCol;
-      ctx.beginPath();
-      ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
-      ctx.closePath(); ctx.fill();
-
-      // Sisi kanan
-      ctx.fillStyle = rightCol;
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y);
-      ctx.closePath(); ctx.fill();
-
-      // Sisi atas
-      ctx.fillStyle = topCol;
-      ctx.beginPath();
-      ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
-      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // Gambar Tile Lantai
-    function drawTile(gx, gy, color) {
-      const p0 = iso(gx, gy);
-      const p1 = iso(gx + 1, gy);
-      const p2 = iso(gx + 1, gy + 1);
-      const p3 = iso(gx, gy + 1);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // Gambar Latar Rumah Pudar (Background City Ala Thaloria)
-    function drawGhostHouse(x, y, s = 1) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      ctx.fillStyle = '#d3ddd3';
-      ctx.beginPath();
-      ctx.moveTo(0, 0); ctx.lineTo(50, 25); ctx.lineTo(50, 65); ctx.lineTo(0, 40);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#c4d0c4';
-      ctx.beginPath();
-      ctx.moveTo(50, 25); ctx.lineTo(100, 0); ctx.lineTo(100, 40); ctx.lineTo(50, 65);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#b9c6b9';
-      ctx.beginPath();
-      ctx.moveTo(50, -35); ctx.lineTo(108, 0); ctx.lineTo(50, 28); ctx.lineTo(-8, 0);
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
-
-    // Gambar Rumah / Kafe Jepang Utama
-    function drawCafeHouse() {
-      // Dinding utama
-      drawBox(2.2, 0.8, 4.6, 3.2, 58, '#fff', '#fef3c7', '#fde68a');
-      // Pintu & Jendela depan (sisi kanan-depan)
-      const door = iso(4.1, 4.0);
-      ctx.fillStyle = '#78350f';
-      ctx.beginPath();
-      ctx.moveTo(door.x, door.y);
-      ctx.lineTo(door.x + 18, door.y - 9);
-      ctx.lineTo(door.x + 18, door.y - 42);
-      ctx.lineTo(door.x, door.y - 33);
-      ctx.closePath(); ctx.fill();
-
-      // Jendela hangat
-      const win1 = iso(2.7, 4.0);
-      ctx.fillStyle = '#bae6fd';
-      ctx.beginPath();
-      ctx.moveTo(win1.x, win1.y - 16);
-      ctx.lineTo(win1.x + 22, win1.y - 27);
-      ctx.lineTo(win1.x + 22, win1.y - 45);
-      ctx.lineTo(win1.x, win1.y - 34);
-      ctx.closePath(); ctx.fill();
-
-      // Atap Limas Khas Jepang (Cokelat Hangat)
-      const rTop = iso(4.5, 2.4, 96);
-      const r0 = iso(1.9, 0.5, 56);
-      const r1 = iso(7.1, 0.5, 56);
-      const r2 = iso(7.1, 4.3, 56);
-      const r3 = iso(1.9, 4.3, 56);
-
-      ctx.fillStyle = '#7c2d12';
-      ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#9a3412';
-      ctx.beginPath(); ctx.moveTo(r3.x, r3.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#c2410c';
-      ctx.beginPath(); ctx.moveTo(r2.x, r2.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#6c2710';
-      ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r3.x, r3.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
-
-      // Papan nama kafe
-      const sign = iso(4.5, 4.05, 50);
-      ctx.fillStyle = '#b91c1c';
-      ctx.fillRect(sign.x - 42, sign.y - 12, 84, 18);
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(sign.x - 42, sign.y - 12, 84, 18);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('KAFE NIHONGOKUY', sign.x, sign.y);
-    }
-
-    // Pohon Sakura
-    function drawSakura(gx, gy) {
-      const p = iso(gx, gy);
-      ctx.fillStyle = 'rgba(0,0,0,0.14)';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(p.x - 4, p.y - 28, 8, 30);
-      ctx.fillStyle = '#f9a8d4';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 38, 20, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(p.x - 10, p.y - 34, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(p.x + 11, p.y - 34, 12, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Pagar Kayu Isometrik
-    function drawFence() {
-      for (let i = 0; i < GRID_SIZE; i++) {
-        if (i !== 4) drawBox(i + 0.1, 0, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
-        drawBox(0, i + 0.1, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
-        drawBox(GRID_SIZE - 0.15, i + 0.1, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
-        if (i !== 4) drawBox(i + 0.1, GRID_SIZE - 0.15, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
+    // LADANG PETAK ALA THALORIA (di zona Tenggara)
+    const plots = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 6; c++) {
+        plots.push({ x: 4320 + c * 155, y: 3320 + r * 145, w: 130, h: 115, state: 0, timer: 0 });
+        // state: 0 = kosong, 1 = ditanam, 2 = disiram (tumbuh), 3 = siap panen
       }
     }
 
-    // Karakter & NPC
-    const player = { x: 4.5, y: 6.5, tx: 4.5, ty: 6.5, name: 'Kamu', bubble: '', bubbleTimer: 0 };
-    const sensei = { x: 6.2, y: 5.5, name: 'Sora Sensei', bubble: 'いらっしゃいませ！' };
+    // DEKORASI POHON (Berjarak di seluruh padang rumput)
+    const trees = [];
+    for (let i = 0; i < 85; i++) {
+      const tx = 150 + Math.random() * (WORLD_W - 300);
+      const ty = 150 + Math.random() * (WORLD_H - 300);
+      // Hindari jalan tengah & area bangunan
+      if (Math.abs(tx - 3000) < 260 || Math.abs(ty - 2250) < 260) continue;
+      if (tx < 1800 && ty < 1300) continue;
+      if (tx > 4100 && ty < 1300) continue;
+      if (tx < 1800 && ty > 1650 && ty < 2800) continue;
+      if (tx > 4100 && ty > 1650 && ty < 2850) continue;
+      if (tx > 4100 && ty > 3100) continue;
+      trees.push({ x: tx, y: ty, sakura: (tx < 2200 && ty > 3000) || Math.random() < 0.28 });
+    }
 
-    function drawCharacter(ch, shirtColor) {
-      const p = iso(ch.x, ch.y);
-      // Bayangan
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+    // PARTIKEL KELOPAK SAKURA JATUH
+    const petals = Array.from({ length: 70 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: -0.6 - Math.random() * 0.8,
+      vy: 0.7 + Math.random() * 1.1,
+      s: 3 + Math.random() * 4
+    }));
+
+    // GAMBAR JALAN BATU
+    function drawRoad(x, y, w, h) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#e2e8f0';
+      if (w > h) {
+        for (let px = x + 15; px < x + w - 20; px += 60) {
+          ctx.fillRect(px, y + 12, 42, h - 24);
+        }
+      } else {
+        for (let py = y + 15; py < y + h - 20; py += 60) {
+          ctx.fillRect(x + 12, py, w - 24, 42);
+        }
+      }
+    }
+
+    // GAMBAR BANGUNAN
+    function drawBuilding(x, y, w, h, roofCol, wallCol, label, sub) {
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.roundRect(x + 14, y + 18, w, h, 16); ctx.fill();
+      ctx.fillStyle = wallCol;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
+      ctx.fillStyle = roofCol;
+      ctx.beginPath(); ctx.roundRect(x - 16, y - 36, w + 32, h * 0.58, 16); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h * 0.14);
+      ctx.fillStyle = '#374151';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(sub, x + w / 2, y + h * 0.78);
+    }
+
+    function drawTree(tr) {
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(tr.x, tr.y + 8, 28, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(tr.x - 7, tr.y - 36, 14, 42);
+      ctx.fillStyle = tr.sakura ? '#f9a8d4' : '#15803d';
+      ctx.beginPath(); ctx.arc(tr.x, tr.y - 54, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tr.sakura ? '#fbcfe8' : '#22c55e';
+      ctx.beginPath(); ctx.arc(tr.x - 14, tr.y - 48, 22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawCharacter(ch, color) {
+      const bob = ch.walk ? Math.sin(Date.now() * 0.02) * 3 : 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 6, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
       // Badan
-      ctx.fillStyle = shirtColor;
-      ctx.beginPath(); ctx.roundRect(p.x - 8, p.y - 22, 16, 18, 5); ctx.fill();
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.roundRect(ch.x - 12, ch.y - 30 + bob, 24, 28, 8); ctx.fill();
       // Kepala
       ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 30, 10, 0, Math.PI * 2); ctx.fill();
-      // Mata
+      ctx.beginPath(); ctx.arc(ch.x, ch.y - 42 + bob, 14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1f2937';
-      ctx.fillRect(p.x - 4, p.y - 32, 2.5, 3);
-      ctx.fillRect(p.x + 2, p.y - 32, 2.5, 3);
+      ctx.fillRect(ch.x - 5, ch.y - 44 + bob, 3, 4);
+      ctx.fillRect(ch.x + 2, ch.y - 44 + bob, 3, 4);
       // Name tag
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.beginPath(); ctx.roundRect(p.x - 24, p.y + 8, 48, 14, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(ch.x - 36, ch.y + 10, 72, 20, 8); ctx.fill();
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(ch.name, p.x, p.y + 18);
-
-      // Chat Bubble
+      ctx.fillText(ch.name, ch.x, ch.y + 24);
+      // Chat bubble
       if (ch.bubble) {
-        ctx.font = 'bold 11px sans-serif';
-        const tw = ctx.measureText(ch.bubble).width + 22;
+        ctx.font = 'bold 14px sans-serif';
+        const tw = ctx.measureText(ch.bubble).width + 24;
         ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.roundRect(p.x - tw/2, p.y - 68, tw, 24, 10); ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,0.1)';
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(ch.x - tw/2, ch.y - 92 + bob, tw, 30, 12); ctx.fill();
         ctx.fillStyle = '#111827';
-        ctx.fillText(ch.bubble, p.x, p.y - 52);
+        ctx.fillText(ch.bubble, ch.x, ch.y - 72 + bob);
       }
     }
 
-    // Loop Animasi Utama
-    let t = 0;
+    function updateZoneLabel() {
+      let z = 'Padang Rumput';
+      if (Math.hypot(player.x - 3000, player.y - 2250) < 420) z = 'Alun-Alun';
+      else if (player.x < 1800 && player.y < 1400) z = 'Stasiun Nihongokuy';
+      else if (player.x > 4100 && player.y < 1400) z = 'Konbini';
+      else if (player.x < 1800 && player.y > 1650 && player.y < 2850) z = 'Kafe Nihongokuy';
+      else if (player.x > 4100 && player.y > 1650 && player.y < 2850) z = 'Lapangan Baseball';
+      else if (player.x < 2100 && player.y > 3000) z = 'Taman Sakura';
+      else if (player.x > 4000 && player.y > 3000) z = 'Ladang Nihongokuy';
+      document.getElementById('zone-name').textContent = '• ' + z;
+    }
+
     function render() {
-      t += 0.03;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const vw = window.innerWidth, vh = window.innerHeight;
 
-      // Latar Kota Pudar
-      drawGhostHouse(window.innerWidth * 0.05, window.innerHeight * 0.12, 1.1);
-      drawGhostHouse(window.innerWidth * 0.72, window.innerHeight * 0.10, 1.2);
-      drawGhostHouse(window.innerWidth * 0.80, window.innerHeight * 0.42, 0.9);
-      drawGhostHouse(window.innerWidth * 0.02, window.innerHeight * 0.45, 0.95);
+      // Update gerak pemain (Tap-to-Move)
+      const dx = player.tx - player.x, dy = player.ty - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 6) {
+        player.x += (dx / dist) * player.speed;
+        player.y += (dy / dist) * player.speed;
+        player.walk = 1;
+      } else {
+        player.walk = 0;
+      }
+      if (player.bt > 0 && --player.bt === 0) player.bubble = '';
 
-      // Sisi Tebing Tanah Lahan
-      const b0 = iso(0, GRID_SIZE), b1 = iso(GRID_SIZE, GRID_SIZE), b2 = iso(GRID_SIZE, 0);
-      ctx.fillStyle = '#8b5a2b';
-      ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b1.x, b1.y + 18); ctx.lineTo(b0.x, b0.y + 18); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#6f451f';
-      ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b2.x, b2.y + 18); ctx.lineTo(b1.x, b1.y + 18); ctx.closePath(); ctx.fill();
+      // Update pertumbuhan ladang
+      plots.forEach(p => {
+        if (p.state === 2) {
+          p.timer--;
+          if (p.timer <= 0) p.state = 3;
+        }
+      });
 
-      // Lantai Rumput Checkerboard
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
-        for (let gy = 0; gy < GRID_SIZE; gy++) {
-          let col = (gx + gy) % 2 === 0 ? '#86efac' : '#74e39e';
-          // Jalan setapak
-          if (gx === 4 && gy >= 4) col = '#e7e5e4';
-          // Area parkir/terrace
-          if (gx >= 6 && gx <= 8 && gy >= 6 && gy <= 8) col = '#d6d3d1';
-          // Kolam Koi
-          if (gx >= 1 && gx <= 2 && gy >= 6 && gy <= 7) col = '#38bdf8';
-          drawTile(gx, gy, col);
+      // Kamera smooth follow
+      cam.x += (player.x - cam.x) * 0.1;
+      cam.y += (player.y - cam.y) * 0.1;
+
+      updateZoneLabel();
+
+      // Clear
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(0, 0, vw, vh);
+
+      ctx.save();
+      ctx.translate(vw / 2, vh / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // Dasar dunia + batas kota
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 24;
+      ctx.strokeRect(12, 12, WORLD_W - 24, WORLD_H - 24);
+
+      // JALAN BATU UTAMA (Menghubungkan 6 zona berjarak jauh)
+      drawRoad(2910, 820, 180, 2900); // Vertikal Tengah
+      drawRoad(1100, 820, 3800, 160); // Horizontal Utara (Stasiun - Konbini)
+      drawRoad(1100, 2170, 3800, 160); // Horizontal Tengah (Kafe - Alun-Alun - Baseball)
+      drawRoad(1100, 3570, 3300, 160); // Horizontal Selatan (Taman Sakura - Ladang)
+
+      // ALUN-ALUN TENGAH & AIR MANCUR
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.arc(3000, 2250, 260, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(3000, 2250, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath(); ctx.arc(3000, 2250, 42 + Math.sin(Date.now()*0.006)*8, 0, Math.PI * 2); ctx.fill();
+
+      // 1. STASIUN NIHONGOKUY (Utara Kiri)
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(400, 460, 1400, 60); // Rel kereta
+      drawBuilding(820, 560, 560, 240, '#1e3a8a', '#f8fafc', '🚉 STASIUN NIHONGOKUY', 'Peron 1 • Jalur Sakura');
+
+      // 2. KONBINI MINIMARKET (Utara Kanan)
+      drawBuilding(4600, 560, 520, 240, '#059669', '#ffffff', '🏪 NIHON KONBINI', 'Buka 24 Jam • Onigiri & Teh');
+
+      // 3. KAFE NIHONGOKUY & MEJA BELAJAR (Tengah Kiri)
+      drawBuilding(860, 1820, 580, 280, '#9a3412', '#fef3c7', '☕ KAFE NIHONGOKUY', 'Tap Meja N5 / N4 / N3');
+      // Meja belajar di depan kafe
+      ['N5', 'N4', 'N3'].forEach((lvl, i) => {
+        const mx = 940 + i * 190, my = 2160;
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.roundRect(mx - 55, my - 30, 110, 60, 12); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Meja ' + lvl, mx, my + 6);
+      });
+
+      // 4. LAPANGAN BASEBALL (Tengah Kanan)
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(4850, 2250, 460, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d6a46f';
+      ctx.save();
+      ctx.translate(4850, 2250);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-190, -190, 380, 380);
+      ctx.restore();
+      ctx.fillStyle = '#16a34a';
+      ctx.save();
+      ctx.translate(4850, 2250);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-130, -130, 260, 260);
+      ctx.restore();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚾ LAPANGAN BASEBALL', 4850, 1850);
+
+      // 5. TAMAN SAKURA & KOLAM KOI (Selatan Kiri)
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.ellipse(1150, 3920, 240, 130, 0, 0, Math.PI * 2); ctx.fill();
+      const koiX = 1150 + Math.cos(Date.now() * 0.002) * 110;
+      const koiY = 3920 + Math.sin(Date.now() * 0.002) * 55;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(koiX, koiY, 16, 7, Date.now() * 0.002, 0, Math.PI * 2); ctx.fill();
+      // Gerbang Torii
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(1040, 3420, 220, 22);
+      ctx.fillRect(1065, 3442, 20, 110);
+      ctx.fillRect(1215, 3442, 20, 110);
+      ctx.fillStyle = '#991b1b';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('🌸 TAMAN SAKURA', 1150, 3390);
+
+      // 6. LADANG NIHONGOKUY ALA THALORIA (Selatan Kanan)
+      ctx.fillStyle = '#d9f99d';
+      ctx.beginPath(); ctx.roundRect(4250, 3230, 1080, 740, 24); ctx.fill();
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🌾 LADANG NIHONGOKUY (Tap Petak: Tanam → Siram → Panen)', 4790, 3285);
+
+      plots.forEach(p => {
+        ctx.fillStyle = p.state === 2 ? '#5c3a21' : '#8b5a2b';
+        ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
+        if (p.state === 1) ctx.fillText('🌱', p.x + p.w/2, p.y + p.h/2 + 12);
+        else if (p.state === 2) ctx.fillText('💧', p.x + p.w/2, p.y + p.h/2 + 12);
+        else if (p.state === 3) ctx.fillText('🌾', p.x + p.w/2, p.y + p.h/2 + 12);
+      });
+
+      // Pohon-pohon
+      trees.forEach(drawTree);
+
+      // Lingkaran penanda tap
+      if (tapRing.a > 0) {
+        ctx.strokeStyle = `rgba(37, 99, 235, ${tapRing.a})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(tapRing.x, tapRing.y, tapRing.r, 0, Math.PI * 2); ctx.stroke();
+        tapRing.r += 1.6;
+        tapRing.a -= 0.035;
+      }
+
+      // Karakter
+      drawCharacter(sensei, '#ec4899');
+      drawCharacter(player, '#3b82f6');
+
+      ctx.restore();
+
+      // Efek Kelopak Sakura Jatuh di layar
+      ctx.fillStyle = 'rgba(255, 228, 240, 0.85)';
+      petals.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > vh) { p.y = -10; p.x = Math.random() * vw; }
+        if (p.x < -10) p.x = vw + 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Gambar Mini-Map
+      drawMinimap();
+      requestAnimationFrame(render);
+    }
+
+    function drawMinimap() {
+      mctx.clearRect(0, 0, 120, 90);
+      mctx.fillStyle = '#86efac';
+      mctx.fillRect(0, 0, 120, 90);
+      const sx = 120 / WORLD_W, sy = 90 / WORLD_H;
+      // Jalan
+      mctx.fillStyle = '#cbd5e1';
+      mctx.fillRect(2910 * sx, 820 * sy, 180 * sx, 2900 * sy);
+      mctx.fillRect(1100 * sx, 820 * sy, 3800 * sx, 160 * sy);
+      mctx.fillRect(1100 * sx, 2170 * sy, 3800 * sx, 160 * sy);
+      mctx.fillRect(1100 * sx, 3570 * sy, 3300 * sx, 160 * sy);
+      // Zona dots
+      const zones = [
+        [1100, 700, '#1e3a8a'], [4850, 700, '#059669'],
+        [1150, 1950, '#9a3412'], [4850, 2250, '#d97706'],
+        [1150, 3800, '#ec4899'], [4790, 3600, '#65a30d']
+      ];
+      zones.forEach(z => {
+        mctx.fillStyle = z[2];
+        mctx.beginPath(); mctx.arc(z[0] * sx, z[1] * sy, 4, 0, Math.PI * 2); mctx.fill();
+      });
+      // Posisi pemain
+      mctx.fillStyle = '#2563eb';
+      mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, 3.5, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.stroke();
+    }
+
+    // TAP-TO-MOVE & INTERAKSI
+    canvas.addEventListener('pointerdown', (e) => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const wx = (e.clientX - vw / 2) / zoom + cam.x;
+      const wy = (e.clientY - vh / 2) / zoom + cam.y;
+
+      // Cek tap Meja Belajar
+      const levels = ['N5', 'N4', 'N3'];
+      for (let i = 0; i < 3; i++) {
+        const mx = 940 + i * 190, my = 2160;
+        if (Math.abs(wx - mx) < 60 && Math.abs(wy - my) < 35) {
+          openQuiz(levels[i]);
+          return;
         }
       }
 
-      // Ikan Koi berenang di kolam
-      const koi = iso(1.5 + Math.sin(t) * 0.35, 6.8 + Math.cos(t) * 0.35);
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath(); ctx.ellipse(koi.x, koi.y, 5, 2.5, t, 0, Math.PI * 2); ctx.fill();
-
-      // Pagar & Kafe
-      drawFence();
-      drawCafeHouse();
-
-      // Pohon Sakura
-      drawSakura(1.2, 2.2);
-      drawSakura(8.4, 2.4);
-      drawSakura(1.4, 8.6);
-
-      // Update Gerak Pemain
-      const dx = player.tx - player.x;
-      const dy = player.ty - player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 0.05) {
-        player.x += (dx / dist) * 0.09;
-        player.y += (dy / dist) * 0.09;
-      }
-      if (player.bubbleTimer > 0) {
-        player.bubbleTimer--;
-        if (player.bubbleTimer === 0) player.bubble = '';
+      // Cek tap Petak Ladang
+      for (const p of plots) {
+        if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) {
+          if (p.state === 0) { p.state = 1; showToast('🌱 Benih ditanam! Tap lagi untuk siram.'); }
+          else if (p.state === 1) { p.state = 2; p.timer = 180; showToast('💧 Disiram! Tunggu sebentar untuk panen...'); }
+          else if (p.state === 2) { showToast('⏳ Sedang tumbuh...'); }
+          else if (p.state === 3) {
+            p.state = 0; yen += 25;
+            document.getElementById('yen').textContent = yen;
+            showToast('🌾 Panen berhasil! +25 Yen 🎉');
+          }
+          return;
+        }
       }
 
-      // Gambar Karakter (urutan kedalaman Y)
-      if (sensei.y < player.y) {
-        drawCharacter(sensei, '#ec4899');
-        drawCharacter(player, '#3b82f6');
-      } else {
-        drawCharacter(player, '#3b82f6');
-        drawCharacter(sensei, '#ec4899');
-      }
+      // Tap tanah biasa -> Jalan ke sana
+      player.tx = Math.max(80, Math.min(WORLD_W - 80, wx));
+      player.ty = Math.max(80, Math.min(WORLD_H - 80, wy));
+      tapRing = { x: player.tx, y: player.ty, r: 8, a: 1 };
+    });
 
-      requestAnimationFrame(render);
+    // Klik minimap untuk jalan/teleport cepat
+    mm.addEventListener('pointerdown', (e) => {
+      const r = mm.getBoundingClientRect();
+      const wx = ((e.clientX - r.left) / r.width) * WORLD_W;
+      const wy = ((e.clientY - r.top) / r.height) * WORLD_H;
+      teleport(wx, wy, 'Area Pilihan');
+    });
+
+    function teleport(x, y, label) {
+      player.x = player.tx = x;
+      player.y = player.ty = y;
+      showToast('📍 Tiba di ' + label);
+      togglePanel('');
     }
-    render();
-
-    // Tap/Klik untuk Jalan
-    canvas.addEventListener('pointerdown', (e) => {
-      const { gx, gy } = screenToIso(e.clientX, e.clientY);
-      if (gx >= 0.4 && gx <= GRID_SIZE - 0.4 && gy >= 4.2 && gy <= GRID_SIZE - 0.4) {
-        player.tx = gx;
-        player.ty = gy;
-      }
-    });
-
-    // Kontrol Keyboard
-    window.addEventListener('keydown', (e) => {
-      if (document.activeElement.id === 'chat-input') return;
-      if (e.key === 'w' || e.key === 'ArrowUp') player.ty = Math.max(4.2, player.ty - 0.7);
-      if (e.key === 's' || e.key === 'ArrowDown') player.ty = Math.min(GRID_SIZE - 0.5, player.ty + 0.7);
-      if (e.key === 'a' || e.key === 'ArrowLeft') player.tx = Math.max(0.5, player.tx - 0.7);
-      if (e.key === 'd' || e.key === 'ArrowRight') player.tx = Math.min(GRID_SIZE - 0.5, player.tx + 0.7);
-    });
 
     // UI Controls
     function togglePanel(id) {
-      ['chat-panel', 'emote-panel'].forEach(p => {
+      ['chat-panel', 'emote-panel', 'tp-panel'].forEach(p => {
         const el = document.getElementById(p);
         if (p === id) el.classList.toggle('open');
         else el.classList.remove('open');
       });
     }
-
     function sendChat() {
       const inp = document.getElementById('chat-input');
       const txt = inp.value.trim();
       if (!txt) return;
-      player.bubble = txt;
-      player.bubbleTimer = 320;
-      inp.value = '';
-      togglePanel('');
+      player.bubble = txt; player.bt = 300;
+      inp.value = ''; togglePanel('');
     }
-
     function quickSay(txt) {
-      player.bubble = txt;
-      player.bubbleTimer = 320;
-      speakJP(txt);
-      togglePanel('');
+      player.bubble = txt; player.bt = 300;
+      speakJP(txt); togglePanel('');
     }
-
     function speakJP(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ja-JP';
-      u.rate = 0.95;
+      u.lang = 'ja-JP'; u.rate = 0.95;
       window.speechSynthesis.speak(u);
     }
 
-    function copyLink() {
-      navigator.clipboard.writeText(window.location.href);
-      player.bubble = 'Link disalin! 🔗';
-      player.bubbleTimer = 180;
-    }
-
     // Bank Soal Kuis
-    let yen = 150, currentQ = null;
+    let currentQ = null;
     const questions = {
       N5: [
         { jp: '食べる (たべる)', ans: 'Makan', opts: ['Makan', 'Minum', 'Tidur'] },
@@ -588,18 +672,14 @@
       opts.innerHTML = '';
       currentQ.opts.forEach(o => {
         const b = document.createElement('button');
-        b.className = 'opt-btn';
-        b.textContent = o;
+        b.className = 'opt-btn'; b.textContent = o;
         b.onclick = () => {
           const fb = document.getElementById('quiz-feedback');
           if (o === currentQ.ans) {
-            yen += 50;
-            document.getElementById('yen').textContent = yen;
-            fb.style.color = '#16a34a';
-            fb.textContent = 'Benar! +50 Yen 🎉';
+            yen += 50; document.getElementById('yen').textContent = yen;
+            fb.style.color = '#16a34a'; fb.textContent = 'Benar! +50 Yen 🎉';
           } else {
-            fb.style.color = '#dc2626';
-            fb.textContent = `Kurang tepat: ${currentQ.ans}`;
+            fb.style.color = '#dc2626'; fb.textContent = `Kurang tepat: ${currentQ.ans}`;
           }
         };
         opts.appendChild(b);
@@ -608,6 +688,8 @@
       speakJP(currentQ.jp.split(' ')[0]);
     }
     function closeQuiz() { document.getElementById('quiz-modal').style.display = 'none'; }
+
+    render();
   </script>
 </body>
 </html>

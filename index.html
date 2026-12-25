@@ -21,20 +21,28 @@
       position: fixed; top: 12px; left: 12px;
       display: flex; align-items: center; gap: 10px;
       background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
-      padding: 6px 14px; border-radius: 999px;
+      padding: 6px 12px; border-radius: 999px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-      z-index: 20; cursor: pointer;
+      z-index: 20;
     }
+    .profile-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar-mini {
       width: 32px; height: 32px; border-radius: 50%;
-      background: #3b82f6; color: #fff; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; font-size: 16px;
+      background: #3b82f6; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; overflow: hidden; flex-shrink: 0;
     }
     .avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
     .user-name { font-weight: 800; font-size: 12.5px; color: #111827; line-height: 1.1; }
     .user-sub { font-size: 10.5px; color: #6b7280; font-weight: 700; display: flex; gap: 6px; }
     .yen-pill { color: #b45309; font-weight: 800; }
     .online-pill { color: #16a34a; font-weight: 800; }
+    .auth-btn {
+      border: none; border-radius: 999px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      background: #111827; color: #fff; margin-left: 4px;
+    }
+    .auth-btn.logout { background: #fee2e2; color: #b91c1c; }
 
     /* MINIMAP KANAN ATAS */
     .minimap-wrap {
@@ -100,14 +108,14 @@
 
     /* TOAST */
     #toast {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       background: rgba(17,24,39,0.85); color: #fff; padding: 6px 14px;
       border-radius: 999px; font-size: 12px; font-weight: 700;
       opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 30;
     }
 
-    /* MODAL (KUIS & PROFIL) */
-    .modal-overlay {
+    /* MODAL KUIS */
+    #quiz-modal {
       position: fixed; inset: 0; background: rgba(17,24,39,0.55);
       display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px;
     }
@@ -126,31 +134,23 @@
       width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; color: #1f2937;
       padding: 10px; border-radius: 12px; font-weight: 700; margin-top: 8px; cursor: pointer;
     }
-    .avatar-grid { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
-    .av-choice {
-      flex: 1; padding: 10px; border-radius: 16px; border: 2px solid #e5e7eb;
-      background: #f9fafb; cursor: pointer; transition: 0.2s;
-    }
-    .av-choice.selected { border-color: #2563eb; background: #eff6ff; }
-    .av-choice img { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 6px; }
-    .name-input {
-      width: 100%; border: 1px solid #d1d5db; border-radius: 12px;
-      padding: 10px 14px; font-size: 14px; font-weight: 700; outline: none; margin-bottom: 10px;
-    }
   </style>
 </head>
 <body>
 
-  <div class="top-bar" onclick="openProfileModal()" title="Tap untuk ganti nama & avatar">
-    <div class="avatar-mini" id="my-dot"><img id="my-mini-img" src="assets/avatar_m.png" alt="avatar" /></div>
-    <div>
-      <div class="user-name" id="top-name">Nihongokuy Town</div>
-      <div class="user-sub">
-        <span class="yen-pill">¥ <span id="yen">150</span></span>
-        <span class="online-pill">• <span id="online-count">1</span> Online</span>
-        <span id="zone-name">• Alun-Alun</span>
+  <div class="top-bar">
+    <div class="profile-info" onclick="changeName()" title="Tap untuk ganti nama">
+      <div class="avatar-mini" id="my-dot">🧑‍🎓</div>
+      <div>
+        <div class="user-name" id="top-name">Nihongokuy Town</div>
+        <div class="user-sub">
+          <span class="yen-pill">¥ <span id="yen">150</span></span>
+          <span class="online-pill">• <span id="online-count">1</span> Online</span>
+          <span id="zone-name">• Alun-Alun</span>
+        </div>
       </div>
     </div>
+    <button class="auth-btn" id="auth-btn" onclick="handleAuth()">Login</button>
   </div>
 
   <div class="minimap-wrap">
@@ -205,28 +205,8 @@
     </button>
   </div>
 
-  <!-- MODAL PROFIL & PILIH AVATAR -->
-  <div class="modal-overlay" id="profile-modal">
-    <div class="modal-card">
-      <h3 style="color:#111827; margin-bottom:8px;">Atur Profil & Avatar</h3>
-      <input type="text" id="profile-name-input" class="name-input" maxlength="14" placeholder="Nama panggilanmu..." />
-      <div class="avatar-grid">
-        <div class="av-choice" id="choice-m" onclick="selectAvatarDraft('m')">
-          <img src="assets/avatar_m.png" alt="Cowok" />
-          <div style="font-size:12px; font-weight:800;">Cowok</div>
-        </div>
-        <div class="av-choice" id="choice-f" onclick="selectAvatarDraft('f')">
-          <img src="assets/avatar_f.png" alt="Cewek" />
-          <div style="font-size:12px; font-weight:800;">Cewek</div>
-        </div>
-      </div>
-      <button class="opt-btn" style="background:#2563eb; color:#fff; border:none;" onclick="saveProfile()">Simpan</button>
-      <button class="opt-btn" style="background:#e5e7eb;" onclick="closeProfileModal()">Tutup</button>
-    </div>
-  </div>
-
   <!-- MODAL KUIS -->
-  <div class="modal-overlay" id="quiz-modal">
+  <div id="quiz-modal">
     <div class="modal-card">
       <div class="level-tabs">
         <button class="lvl-btn active" onclick="openQuiz('N5')">N5</button>
@@ -242,31 +222,14 @@
     </div>
   </div>
 
-  <!-- FIREBASE SDK -->
+  <!-- FIREBASE SDK (App, Auth, Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     // =========================================================================
-    // 1. PRELOAD ASET GAMBAR PNG (folder assets/)
-    // =========================================================================
-    function loadImg(src) {
-      const img = new Image();
-      img.ready = false;
-      img.onload = () => { img.ready = true; };
-      img.src = src;
-      return img;
-    }
-    const IMG = {
-      kafe: loadImg('assets/kafe.png'),
-      stasiun: loadImg('assets/stasiun.png'),
-      sakura: loadImg('assets/sakura.png'),
-      avatar_m: loadImg('assets/avatar_m.png'),
-      avatar_f: loadImg('assets/avatar_f.png')
-    };
-
-    // =========================================================================
-    // 2. KONFIGURASI FIREBASE
+    // 1. KONFIGURASI FIREBASE (Nihongokuy Town)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyBixOxxztMe3TgWXuv_4O8OTYJwhrQSBSE",
@@ -280,24 +243,28 @@
     };
 
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
     const playersRef = db.ref('players');
+    const usersRef = db.ref('users');
 
-    // ID & Profil Pemain Lokal
+    // Status Akun & Pemain Lokal
+    let currentUser = null;
     const myId = 'p_' + Math.random().toString(36).slice(2, 10);
     const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
     const myColor = colors[Math.floor(Math.random() * colors.length)];
     const savedName = localStorage.getItem('nhk_name') || ('Warga-' + Math.floor(100 + Math.random() * 899));
-    let savedAvatar = localStorage.getItem('nhk_avatar') || 'm';
+    let yen = parseInt(localStorage.getItem('nhk_yen') || '150', 10);
+
     document.getElementById('my-dot').style.background = myColor;
     document.getElementById('top-name').textContent = savedName;
-    document.getElementById('my-mini-img').src = savedAvatar === 'f' ? 'assets/avatar_f.png' : 'assets/avatar_m.png';
+    document.getElementById('yen').textContent = yen;
 
     const myRef = playersRef.child(myId);
     const otherPlayers = {};
 
     // =========================================================================
-    // 3. WORLD & CANVAS SETUP
+    // 2. WORLD & CANVAS SETUP
     // =========================================================================
     const WORLD_W = 6000, WORLD_H = 4500;
     const canvas = document.getElementById('game');
@@ -307,7 +274,6 @@
 
     let zoom = 0.85;
     let cam = { x: 3000, y: 2420 };
-    let yen = 150;
 
     function resize() {
       canvas.width = window.innerWidth * window.devicePixelRatio;
@@ -317,27 +283,93 @@
     window.addEventListener('resize', resize);
     resize();
 
-    function changeZoom(d) {
-      zoom = Math.max(0.45, Math.min(1.4, zoom + d));
-    }
+    function changeZoom(d) { zoom = Math.max(0.45, Math.min(1.4, zoom + d)); }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.opacity = '1';
       clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => { t.style.opacity = '0'; }, 2000);
+      showToast.timer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
     }
 
-    // PLAYER & NPC
-    const player = { x: 3000, y: 2420, tx: 3000, ty: 2420, speed: 6.5, name: savedName, avatar: savedAvatar, color: myColor, bubble: '', bt: 0, walk: 0 };
-    const sensei = { x: 1520, y: 2040, name: 'Sora Sensei', avatar: 'f', color: '#ec4899', bubble: 'いらっしゃいませ！' };
+    const player = { x: 3000, y: 2420, tx: 3000, ty: 2420, speed: 6.5, name: savedName, color: myColor, bubble: '', bt: 0, walk: 0 };
+    const sensei = { x: 1520, y: 2040, name: 'Sora Sensei', color: '#ec4899', bubble: 'いらっしゃいませ！' };
     let tapRing = { x: 0, y: 0, r: 0, a: 0 };
 
+    // Simpan saldo Yen & nama ke localStorage + Firebase (kalau login Google)
+    function saveProgress() {
+      localStorage.setItem('nhk_yen', yen);
+      localStorage.setItem('nhk_name', player.name);
+      document.getElementById('yen').textContent = yen;
+      if (currentUser) {
+        usersRef.child(currentUser.uid).update({
+          name: player.name,
+          yen: yen,
+          email: currentUser.email || '',
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function addYen(amount) {
+      yen += amount;
+      saveProgress();
+    }
+
+    // =========================================================================
+    // 3. GOOGLE LOGIN & AUTO-SAVE
+    // =========================================================================
+    function handleAuth() {
+      if (currentUser) {
+        auth.signOut().then(() => showToast('Berhasil logout'));
+      } else {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).catch((err) => {
+          showToast('Login gagal: ' + (err.message || 'coba lagi'));
+        });
+      }
+    }
+
+    auth.onAuthStateChanged((user) => {
+      currentUser = user;
+      const btn = document.getElementById('auth-btn');
+      const dot = document.getElementById('my-dot');
+
+      if (user) {
+        btn.textContent = 'Keluar';
+        btn.classList.add('logout');
+        if (user.photoURL) {
+          dot.innerHTML = `<img src="${user.photoURL}" alt="avatar" />`;
+        }
+        // Muat data tersimpan dari Firebase
+        usersRef.child(user.uid).once('value').then((snap) => {
+          const data = snap.val();
+          if (data) {
+            if (typeof data.yen === 'number') yen = data.yen;
+            if (data.name) player.name = data.name;
+          } else {
+            player.name = (user.displayName || player.name).split(' ')[0].slice(0, 14);
+          }
+          document.getElementById('top-name').textContent = player.name;
+          document.getElementById('yen').textContent = yen;
+          saveProgress();
+          syncMe();
+          showToast('✅ Login sebagai ' + player.name);
+        });
+      } else {
+        btn.textContent = 'Login';
+        btn.classList.remove('logout');
+        dot.innerHTML = '🧑‍🎓';
+      }
+    });
+
+    // =========================================================================
+    // 4. MULTIPLAYER REAL-TIME SYNC
+    // =========================================================================
     function syncMe() {
       myRef.set({
         name: player.name,
-        avatar: player.avatar,
         color: player.color,
         x: Math.round(player.x),
         y: Math.round(player.y),
@@ -352,56 +384,29 @@
       const data = snap.val() || {};
       const ids = Object.keys(data);
       document.getElementById('online-count').textContent = Math.max(1, ids.length);
-
-      Object.keys(otherPlayers).forEach(id => {
-        if (!data[id]) delete otherPlayers[id];
-      });
-
+      Object.keys(otherPlayers).forEach(id => { if (!data[id]) delete otherPlayers[id]; });
       ids.forEach(id => {
         if (id === myId) return;
         const p = data[id];
         if (!otherPlayers[id]) {
-          otherPlayers[id] = { x: p.x, y: p.y, tx: p.x, ty: p.y, name: p.name, avatar: p.avatar || 'm', color: p.color || '#f59e0b', bubble: p.bubble || '', walk: 0 };
+          otherPlayers[id] = { x: p.x, y: p.y, tx: p.x, ty: p.y, name: p.name, color: p.color || '#f59e0b', bubble: p.bubble || '', walk: 0 };
         } else {
-          otherPlayers[id].tx = p.x;
-          otherPlayers[id].ty = p.y;
-          otherPlayers[id].name = p.name;
-          otherPlayers[id].avatar = p.avatar || 'm';
-          otherPlayers[id].color = p.color || '#f59e0b';
+          otherPlayers[id].tx = p.x; otherPlayers[id].ty = p.y;
+          otherPlayers[id].name = p.name; otherPlayers[id].color = p.color || '#f59e0b';
           otherPlayers[id].bubble = p.bubble || '';
         }
       });
     });
 
-    // MODAL PROFIL & PILIH AVATAR
-    let draftAvatar = savedAvatar;
-    function openProfileModal() {
-      draftAvatar = player.avatar;
-      document.getElementById('profile-name-input').value = player.name;
-      selectAvatarDraft(draftAvatar);
-      document.getElementById('profile-modal').style.display = 'flex';
-    }
-    function closeProfileModal() {
-      document.getElementById('profile-modal').style.display = 'none';
-    }
-    function selectAvatarDraft(av) {
-      draftAvatar = av;
-      document.getElementById('choice-m').classList.toggle('selected', av === 'm');
-      document.getElementById('choice-f').classList.toggle('selected', av === 'f');
-    }
-    function saveProfile() {
-      const n = document.getElementById('profile-name-input').value.trim();
-      if (n) {
-        player.name = n.slice(0, 14);
-        localStorage.setItem('nhk_name', player.name);
+    function changeName() {
+      const n = prompt('Ganti nama panggilanmu:', player.name);
+      if (n && n.trim()) {
+        player.name = n.trim().slice(0, 14);
         document.getElementById('top-name').textContent = player.name;
+        saveProgress();
+        syncMe();
+        showToast('Nama diganti jadi ' + player.name);
       }
-      player.avatar = draftAvatar;
-      localStorage.setItem('nhk_avatar', player.avatar);
-      document.getElementById('my-mini-img').src = player.avatar === 'f' ? 'assets/avatar_f.png' : 'assets/avatar_m.png';
-      syncMe();
-      closeProfileModal();
-      showToast('Profil diperbarui!');
     }
 
     let lastSync = 0;
@@ -413,9 +418,10 @@
     }, 150);
 
     // =========================================================================
-    // 4. DEKORASI & OBJEK KOTA
+    // 5. DEKORASI & OBJEK KOTA
     // =========================================================================
     const quizBoard = { x: 1540, y: 3650, w: 170, h: 110 };
+
     const plots = [];
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 6; c++) {
@@ -434,7 +440,7 @@
       if (tx < 1850 && ty > 1650 && ty < 2800) continue;
       if (tx > 4100 && ty > 1650 && ty < 2850) continue;
       if (tx > 4100 && ty > 3100) continue;
-      trees.push({ x: tx, y: ty, sakura: (tx < 2200 && ty > 3000) || Math.random() < 0.35 });
+      trees.push({ x: tx, y: ty, sakura: (tx < 2200 && ty > 3000) || Math.random() < 0.28 });
     }
     for (let i = 0; i < 160; i++) {
       flowers.push({
@@ -479,8 +485,7 @@
     }
 
     function drawLamp(x, y) {
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
-      ctx.beginPath(); ctx.ellipse(x, y + 6, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#334155'; ctx.fillRect(x - 4, y - 58, 8, 60);
       ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(x, y - 62, 11, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = 'rgba(254, 240, 138, 0.25)'; ctx.beginPath(); ctx.arc(x, y - 62, 26, 0, Math.PI * 2); ctx.fill();
@@ -500,17 +505,7 @@
       ctx.fillText('← Kafe  |  ↑ Stasiun  |  → Baseball', x, y - 47);
     }
 
-    function drawBuilding(x, y, w, h, roofCol, wallCol, label, sub, imgAsset) {
-      if (imgAsset && imgAsset.ready) {
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        ctx.beginPath(); ctx.ellipse(x + w/2, y + h - 8, w * 0.44, 24, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.drawImage(imgAsset, x - 30, y - 95, w + 60, h + 100);
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.beginPath(); ctx.roundRect(x + w/2 - 110, y - 118, 220, 26, 10); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(label, x + w/2, y - 100);
-        return;
-      }
+    function drawBuilding(x, y, w, h, roofCol, wallCol, label, sub) {
       ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.roundRect(x + 14, y + 18, w, h, 16); ctx.fill();
       ctx.fillStyle = wallCol; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
       ctx.fillStyle = roofCol; ctx.beginPath(); ctx.roundRect(x - 16, y - 36, w + 32, h * 0.58, 16); ctx.fill();
@@ -522,10 +517,6 @@
 
     function drawTree(tr) {
       ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.ellipse(tr.x, tr.y + 8, 28, 12, 0, 0, Math.PI * 2); ctx.fill();
-      if (tr.sakura && IMG.sakura.ready) {
-        ctx.drawImage(IMG.sakura, tr.x - 56, tr.y - 98, 112, 112);
-        return;
-      }
       ctx.fillStyle = '#78350f'; ctx.fillRect(tr.x - 7, tr.y - 36, 14, 42);
       ctx.fillStyle = tr.sakura ? '#f9a8d4' : '#15803d'; ctx.beginPath(); ctx.arc(tr.x, tr.y - 54, 34, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = tr.sakura ? '#fbcfe8' : '#22c55e'; ctx.beginPath(); ctx.arc(tr.x - 14, tr.y - 48, 22, 0, Math.PI * 2); ctx.fill();
@@ -534,35 +525,27 @@
     function drawCharacter(ch) {
       const bob = ch.walk ? Math.sin(Date.now() * 0.02) * 3 : 0;
       ctx.fillStyle = 'rgba(0,0,0,0.2)';
-      ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 6, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
-
-      const sprite = ch.avatar === 'f' ? IMG.avatar_f : IMG.avatar_m;
-      if (sprite && sprite.ready) {
-        ctx.drawImage(sprite, ch.x - 36, ch.y - 74 + bob, 72, 82);
-      } else {
-        ctx.fillStyle = ch.color || '#3b82f6';
-        ctx.beginPath(); ctx.roundRect(ch.x - 12, ch.y - 30 + bob, 24, 28, 8); ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.arc(ch.x, ch.y - 42 + bob, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1f2937';
-        ctx.fillRect(ch.x - 5, ch.y - 44 + bob, 3, 4);
-        ctx.fillRect(ch.x + 2, ch.y - 44 + bob, 3, 4);
-      }
-
+      ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 6, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ch.color || '#3b82f6';
+      ctx.beginPath(); ctx.roundRect(ch.x - 12, ch.y - 30 + bob, 24, 28, 8); ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(ch.x, ch.y - 42 + bob, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(ch.x - 5, ch.y - 44 + bob, 3, 4);
+      ctx.fillRect(ch.x + 2, ch.y - 44 + bob, 3, 4);
       ctx.font = 'bold 12px sans-serif';
       const nw = Math.max(70, ctx.measureText(ch.name).width + 16);
       ctx.fillStyle = 'rgba(0,0,0,0.65)';
       ctx.beginPath(); ctx.roundRect(ch.x - nw/2, ch.y + 10, nw, 20, 8); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
       ctx.fillText(ch.name, ch.x, ch.y + 24);
-
       if (ch.bubble) {
         ctx.font = 'bold 14px sans-serif';
         const tw = ctx.measureText(ch.bubble).width + 24;
         ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.roundRect(ch.x - tw/2, ch.y - 108 + bob, tw, 30, 12); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(ch.x - tw/2, ch.y - 92 + bob, tw, 30, 12); ctx.fill();
         ctx.fillStyle = '#111827';
-        ctx.fillText(ch.bubble, ch.x, ch.y - 88 + bob);
+        ctx.fillText(ch.bubble, ch.x, ch.y - 72 + bob);
       }
     }
 
@@ -590,16 +573,12 @@
       } else {
         player.walk = 0;
       }
-      if (player.bt > 0 && --player.bt === 0) {
-        player.bubble = '';
-        syncMe();
-      }
+      if (player.bt > 0 && --player.bt === 0) { player.bubble = ''; syncMe(); }
 
       Object.values(otherPlayers).forEach(op => {
         const odx = op.tx - op.x, ody = op.ty - op.y;
         const od = Math.hypot(odx, ody);
-        if (od > 2) { op.x += odx * 0.2; op.y += ody * 0.2; op.walk = 1; }
-        else { op.walk = 0; }
+        if (od > 2) { op.x += odx * 0.2; op.y += ody * 0.2; op.walk = 1; } else { op.walk = 0; }
       });
 
       plots.forEach(p => { if (p.state === 2 && --p.timer <= 0) p.state = 3; });
@@ -622,17 +601,15 @@
       drawRoad(1100, 2170, 3800, 160);
       drawRoad(1100, 3570, 3300, 160);
 
-      // Alun-Alun
       ctx.fillStyle = '#e7e5e4'; ctx.beginPath(); ctx.arc(3000, 2250, 260, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(3000, 2250, 110, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(3000, 2250, 42 + Math.sin(Date.now()*0.006)*8, 0, Math.PI * 2); ctx.fill();
       drawSignpost(3000, 2620);
 
-      // 6 Zona
       ctx.fillStyle = '#64748b'; ctx.fillRect(400, 460, 1400, 60);
-      drawBuilding(820, 560, 560, 240, '#1e3a8a', '#f8fafc', '🚉 STASIUN NIHONGOKUY', 'Peron 1 • Jalur Sakura', IMG.stasiun);
-      drawBuilding(4600, 560, 520, 240, '#059669', '#ffffff', '🏪 NIHON KONBINI', 'Buka 24 Jam • Onigiri & Teh', null);
-      drawBuilding(860, 1820, 580, 280, '#9a3412', '#fef3c7', '☕ KAFE NIHONGOKUY', 'Tap Meja N5 / N4 / N3', IMG.kafe);
+      drawBuilding(820, 560, 560, 240, '#1e3a8a', '#f8fafc', '🚉 STASIUN NIHONGOKUY', 'Peron 1 • Jalur Sakura');
+      drawBuilding(4600, 560, 520, 240, '#059669', '#ffffff', '🏪 NIHON KONBINI', 'Buka 24 Jam • Onigiri & Teh');
+      drawBuilding(860, 1820, 580, 280, '#9a3412', '#fef3c7', '☕ KAFE NIHONGOKUY', 'Tap Meja N5 / N4 / N3');
       ['N5', 'N4', 'N3'].forEach((lvl, i) => {
         const mx = 940 + i * 190, my = 2160;
         ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(mx - 55, my - 30, 110, 60, 12); ctx.fill();
@@ -738,7 +715,7 @@
           else if (p.state === 1) { p.state = 2; p.timer = 180; showToast('💧 Disiram! Tunggu sebentar...'); }
           else if (p.state === 2) { showToast('⏳ Sedang tumbuh...'); }
           else if (p.state === 3) {
-            p.state = 0; yen += 25; document.getElementById('yen').textContent = yen;
+            p.state = 0; addYen(25);
             showToast('🌾 Panen berhasil! +25 Yen 🎉');
           }
           return;
@@ -809,7 +786,7 @@
         b.onclick = () => {
           const fb = document.getElementById('quiz-feedback');
           if (o === currentQ.ans) {
-            yen += 50; document.getElementById('yen').textContent = yen;
+            addYen(50);
             fb.style.color = '#16a34a'; fb.textContent = 'Benar! +50 Yen 🎉';
           } else {
             fb.style.color = '#dc2626'; fb.textContent = `Kurang tepat: ${currentQ.ans}`;

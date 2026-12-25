@@ -3,406 +3,545 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nihongokuy Town — Nongkrong & Belajar Bahasa Jepang</title>
+  <title>Nihongokuy Town — Isometric Hangout & Japanese Learning</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #1e2430;
-      color: #fff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #e9efe9;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
-      display: flex;
-      flex-direction: column;
+      color: #1f2937;
     }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
 
-    /* TOP BAR */
-    header {
-      background: rgba(20, 25, 35, 0.92);
-      border-bottom: 2px solid #f472b6;
-      padding: 8px 12px;
+    /* TOP PROFILE PILL (Ala Thaloria) */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 13px;
-      z-index: 10;
-    }
-    .brand { font-weight: 800; color: #f9a8d4; display: flex; align-items: center; gap: 6px; }
-    .stats { display: flex; gap: 10px; align-items: center; }
-    .badge {
-      background: #2d3748;
-      padding: 4px 8px;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-weight: 700;
-      border: 1px solid #4a5568;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.06);
+      z-index: 20;
     }
-    .yen { color: #fde047; }
+    .avatar-mini {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #3b82f6; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.15; }
+    .user-name { font-weight: 800; font-size: 12.5px; color: #111827; }
+    .user-sub { font-size: 10.5px; color: #6b7280; font-weight: 600; display: flex; gap: 6px; }
+    .yen-pill { color: #b45309; font-weight: 800; }
 
-    /* GAME WORLD */
-    #world {
-      position: relative;
-      flex: 1;
-      background:
-        radial-gradient(circle at 20% 20%, #86efac 0%, #4ade80 35%, #22c55e 100%);
-      overflow: hidden;
-    }
-    /* Path / Lantai Kafe */
-    .cafe-floor {
-      position: absolute;
-      left: 8%;
-      top: 12%;
-      width: 84%;
-      height: 52%;
-      background: #fef3c7;
-      border: 6px solid #92400e;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-    .cafe-sign {
-      position: absolute;
-      top: -18px;
+    /* FLOATING DOCK BAWAH (Ala Thaloria) */
+    .dock {
+      position: fixed;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: #b91c1c;
-      color: #fff;
-      padding: 4px 14px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 12px;
-      border: 2px solid #fde047;
-      white-space: nowrap;
-    }
-
-    /* MEJA BELAJAR JLPT */
-    .table {
-      position: absolute;
-      width: 110px;
-      height: 70px;
-      background: #b45309;
-      border: 3px solid #78350f;
-      border-radius: 12px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      box-shadow: 0 6px 0 #451a03;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .table:active { transform: scale(0.95); }
-    .table small { font-size: 10px; font-weight: 600; color: #fde68a; }
-    #table-n5 { left: 16%; top: 24%; }
-    #table-n4 { left: 45%; top: 24%; transform: translateX(-50%); }
-    #table-n3 { right: 16%; top: 24%; }
-
-    /* POHON SAKURA */
-    .sakura {
-      position: absolute;
-      font-size: 42px;
-      pointer-events: none;
-      filter: drop-shadow(0 6px 4px rgba(0,0,0,0.2));
-    }
-
-    /* KARAKTER PEMAIN */
-    .player {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 5;
-      transition: left 0.08s linear, top 0.08s linear;
-    }
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #3b82f6;
-      border: 3px solid #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-    }
-    .npc .avatar { background: #ec4899; }
-    .name-tag {
-      margin-top: 2px;
-      background: rgba(0,0,0,0.7);
-      padding: 1px 6px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .bubble {
-      position: absolute;
-      bottom: 52px;
-      background: #fff;
-      color: #111827;
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 6px 6px 0;
-      border-style: solid;
-      border-color: #fff transparent transparent;
-    }
-    .bubble .spk {
-      font-size: 14px;
-      background: #e0e7ff;
-      border-radius: 50%;
-      padding: 2px 4px;
-    }
-
-    /* BOTTOM CONTROLS */
-    footer {
-      background: rgba(20, 25, 35, 0.96);
-      border-top: 2px solid #374151;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
       gap: 8px;
-      z-index: 10;
-    }
-    .chat-row { display: flex; gap: 6px; }
-    .chat-row input {
-      flex: 1;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid #4b5563;
-      background: #111827;
-      color: #fff;
-      font-size: 13px;
-      outline: none;
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.06);
+      z-index: 20;
     }
-    .btn {
-      background: #ec4899;
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
+    .dock-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: transparent; border: none; cursor: pointer;
+      width: 56px; transition: transform 0.12s;
     }
-    .btn-alt { background: #374151; }
-    .btn-alt:active, .btn:active { opacity: 0.8; }
-    .action-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+    .dock-btn:active { transform: scale(0.92); }
+    .dock-icon {
+      width: 42px; height: 42px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
-    .emotes { display: flex; gap: 4px; overflow-x: auto; }
-    .dpad { display: flex; gap: 4px; }
-    .dpad button {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid #4b5563;
-      background: #1f2937;
-      color: #fff;
-      font-size: 14px;
-      font-weight: bold;
+    .dock-btn span { font-size: 10px; font-weight: 700; color: #374151; }
+    .bg-chat { background: #3b82f6; }
+    .bg-emote { background: #f59e0b; }
+    .bg-quiz { background: #ec4899; }
+    .bg-voice { background: #10b981; }
+    .bg-share { background: #8b5cf6; }
+
+    /* CHAT INPUT POPUP */
+    .panel {
+      position: fixed;
+      bottom: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.96);
+      padding: 10px 12px;
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.15);
+      display: none;
+      gap: 8px;
+      z-index: 25;
+      width: min(92vw, 380px);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .panel.open { display: flex; }
+    .panel input {
+      flex: 1; border: 1px solid #d1d5db; border-radius: 999px;
+      padding: 8px 14px; font-size: 13px; outline: none;
+    }
+    .panel button {
+      background: #2563eb; color: #fff; border: none;
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .emote-list { flex-wrap: wrap; justify-content: center; }
+    .emote-chip {
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
     /* MODAL KUIS */
     #quiz-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(17,24,39,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px;
     }
     .modal-card {
-      background: #1f2937;
-      border: 2px solid #f472b6;
-      border-radius: 16px;
-      padding: 18px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
+      background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 350px;
+      text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
-    .modal-card h3 { color: #f9a8d4; margin-bottom: 8px; }
-    .quiz-word {
-      font-size: 28px;
-      font-weight: 800;
-      margin: 10px 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
+    .modal-card h3 { color: #db2777; font-size: 16px; margin-bottom: 6px; }
+    .level-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; }
+    .lvl-btn {
+      padding: 4px 12px; border-radius: 999px; border: 1px solid #e5e7eb;
+      background: #f3f4f6; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .quiz-opts { display: grid; gap: 8px; margin-top: 12px; }
+    .lvl-btn.active { background: #ec4899; color: #fff; border-color: #ec4899; }
+    .quiz-jp { font-size: 26px; font-weight: 800; color: #111827; margin: 10px 0 4px; }
     .opt-btn {
-      background: #374151;
-      color: #fff;
-      border: 1px solid #4b5563;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
+      width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; color: #1f2937;
+      padding: 10px; border-radius: 12px; font-weight: 700; margin-top: 8px; cursor: pointer;
     }
-    .opt-btn:hover { background: #4b5563; }
+    .opt-btn:hover { background: #f3f4f6; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">🌸 Nihongokuy Town</div>
-    <div class="stats">
-      <div class="badge yen">¥ <span id="yen">100</span></div>
-      <div class="badge">🟢 Online (V1)</div>
-    </div>
-  </header>
-
-  <div id="world">
-    <div class="cafe-floor">
-      <div class="cafe-sign">☕ KAFE NIHONGOKUY (Tap Meja untuk Kuis)</div>
-    </div>
-
-    <!-- Meja Belajar -->
-    <div class="table" id="table-n5" onclick="openQuiz('N5')">
-      Meja N5<small>Kotoba Dasar</small>
-    </div>
-    <div class="table" id="table-n4" onclick="openQuiz('N4')">
-      Meja N4<small>Kaiwa Harian</small>
-    </div>
-    <div class="table" id="table-n3" onclick="openQuiz('N3')">
-      Meja N3<small>Bunpou</small>
-    </div>
-
-    <!-- Dekorasi Pohon Sakura -->
-    <div class="sakura" style="left: 2%; top: 68%;">🌸</div>
-    <div class="sakura" style="right: 3%; top: 70%;">🌸</div>
-    <div class="sakura" style="left: 48%; top: 74%;">⛩️</div>
-
-    <!-- NPC Sensei -->
-    <div class="player npc" style="left: 50%; top: 48%;">
-      <div class="bubble" onclick="speakJP('いらっしゃいませ！一緒に日本語を勉強しましょう！')">
-        いらっしゃいませ！ <span class="spk">🔊</span>
+  <!-- TOP PILL -->
+  <div class="top-bar">
+    <div class="avatar-mini">🧑‍🎓</div>
+    <div class="user-info">
+      <div class="user-name">Nihongokuy Town</div>
+      <div class="user-sub">
+        <span class="yen-pill">¥ <span id="yen">150</span></span>
+        <span>• Tap tanah untuk jalan</span>
       </div>
-      <div class="avatar">👩‍🏫</div>
-      <div class="name-tag">Sora Sensei</div>
-    </div>
-
-    <!-- Pemain -->
-    <div class="player" id="me" style="left: 30%; top: 55%;">
-      <div class="bubble" id="my-bubble" style="display:none;" onclick="speakBubble()">
-        <span id="my-bubble-text"></span> <span class="spk">🔊</span>
-      </div>
-      <div class="avatar">🧑‍🎓</div>
-      <div class="name-tag" id="my-name">Kamu</div>
     </div>
   </div>
 
-  <footer>
-    <div class="chat-row">
-      <input type="text" id="chat-input" placeholder="Ketik chat (contoh: こんにちは / Ohayou)..." />
-      <button class="btn" onclick="sendChat()">Kirim</button>
-    </div>
-    <div class="action-row">
-      <div class="emotes">
-        <button class="btn btn-alt" onclick="sendQuick('おはようございます！')">Ohayou</button>
-        <button class="btn btn-alt" onclick="sendQuick('お疲れ様です！')">Otsukare</button>
-        <button class="btn btn-alt" onclick="sendQuick('わかりません')">Wakarimasen</button>
-        <button class="btn btn-alt" onclick="sendQuick('やったー！')">Yatta!</button>
-      </div>
-      <div class="dpad">
-        <button onclick="move(-5,0)">◀</button>
-        <button onclick="move(0,-5)">▲</button>
-        <button onclick="move(0,5)">▼</button>
-        <button onclick="move(5,0)">▶</button>
-      </div>
-    </div>
-  </footer>
+  <canvas id="game"></canvas>
 
-  <!-- Modal Kuis Mini-Game -->
+  <!-- CHAT PANEL -->
+  <div class="panel" id="chat-panel">
+    <input type="text" id="chat-input" placeholder="Ketik chat (contoh: こんにちは)..." onkeydown="if(event.key==='Enter') sendChat()" />
+    <button onclick="sendChat()">Kirim</button>
+  </div>
+
+  <!-- EMOTE PANEL -->
+  <div class="panel emote-list" id="emote-panel">
+    <button class="emote-chip" onclick="quickSay('おはようございます！')">Ohayou ☀️</button>
+    <button class="emote-chip" onclick="quickSay('お疲れ様です！')">Otsukare 💪</button>
+    <button class="emote-chip" onclick="quickSay('わかりません')">Wakarimasen 😅</button>
+    <button class="emote-chip" onclick="quickSay('やったー！')">Yatta! 🎉</button>
+    <button class="emote-chip" onclick="quickSay('一緒に勉強しましょう')">Ayo Belajar 🌸</button>
+  </div>
+
+  <!-- FLOATING DOCK -->
+  <div class="dock">
+    <button class="dock-btn" onclick="togglePanel('chat-panel')">
+      <div class="dock-icon bg-chat">💬</div>
+      <span>Chat</span>
+    </button>
+    <button class="dock-btn" onclick="togglePanel('emote-panel')">
+      <div class="dock-icon bg-emote">😊</div>
+      <span>Emote</span>
+    </button>
+    <button class="dock-btn" onclick="openQuiz('N5')">
+      <div class="dock-icon bg-quiz">📚</div>
+      <span>Kuis</span>
+    </button>
+    <button class="dock-btn" onclick="speakJP('いらっしゃいませ！にほんごくいタウンへようこそ！')">
+      <div class="dock-icon bg-voice">🔊</div>
+      <span>Suara JP</span>
+    </button>
+    <button class="dock-btn" onclick="copyLink()">
+      <div class="dock-icon bg-share">🔗</div>
+      <span>Bagikan</span>
+    </button>
+  </div>
+
+  <!-- MODAL KUIS -->
   <div id="quiz-modal">
     <div class="modal-card">
-      <h3 id="quiz-title">Kuis Meja N5</h3>
-      <div class="quiz-word">
-        <span id="quiz-jp">食べる</span>
-        <button class="btn btn-alt" onclick="speakJP(currentQ.jp)">🔊</button>
+      <div class="level-tabs">
+        <button class="lvl-btn active" onclick="openQuiz('N5')">N5</button>
+        <button class="lvl-btn" onclick="openQuiz('N4')">N4</button>
+        <button class="lvl-btn" onclick="openQuiz('N3')">N3</button>
       </div>
-      <p id="quiz-sub" style="font-size:12px; color:#9ca3af;">Apa artinya dalam bahasa Indonesia?</p>
-      <div class="quiz-opts" id="quiz-opts"></div>
-      <p id="quiz-feedback" style="margin-top:10px; font-weight:700; font-size:13px;"></p>
-      <button class="btn btn-alt" style="margin-top:12px; width:100%;" onclick="closeQuiz()">Tutup</button>
+      <h3 id="quiz-title">Kuis Kotoba N5</h3>
+      <div class="quiz-jp" id="quiz-jp">食べる</div>
+      <button class="emote-chip" onclick="speakJP(currentQ.jp.split(' ')[0])">🔊 Dengar Suara</button>
+      <div id="quiz-opts"></div>
+      <p id="quiz-feedback" style="margin-top:10px; font-size:13px; font-weight:700;"></p>
+      <button class="opt-btn" style="background:#e5e7eb; margin-top:14px;" onclick="closeQuiz()">Tutup</button>
     </div>
   </div>
 
   <script>
-    // Gerak Karakter
-    let px = 30, py = 55, yen = 100;
-    const me = document.getElementById('me');
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
 
-    function move(dx, dy) {
-      px = Math.max(5, Math.min(95, px + dx));
-      py = Math.max(12, Math.min(88, py + dy));
-      me.style.left = px + '%';
-      me.style.top = py + '%';
+    let W, H, originX, originY;
+    const GRID_SIZE = 10;
+    const TILE_W = 58;
+    const TILE_H = 29;
+
+    function resize() {
+      W = canvas.width = window.innerWidth * window.devicePixelRatio;
+      H = canvas.height = window.innerHeight * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      originX = window.innerWidth / 2;
+      originY = window.innerHeight * 0.27;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Konversi Koordinat Grid (gx, gy) -> Layar Isometrik (x, y)
+    function iso(gx, gy, gz = 0) {
+      return {
+        x: originX + (gx - gy) * (TILE_W / 2),
+        y: originY + (gx + gy) * (TILE_H / 2) - gz
+      };
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (document.activeElement.id === 'chat-input') return;
-      if (e.key === 'ArrowLeft' || e.key === 'a') move(-4, 0);
-      if (e.key === 'ArrowRight' || e.key === 'd') move(4, 0);
-      if (e.key === 'ArrowUp' || e.key === 'w') move(0, -4);
-      if (e.key === 'ArrowDown' || e.key === 's') move(0, 4);
+    // Konversi Layar -> Grid
+    function screenToIso(sx, sy) {
+      const dx = sx - originX;
+      const dy = sy - originY;
+      const gx = (dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2;
+      const gy = (dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2;
+      return { gx, gy };
+    }
+
+    // Gambar Kubus / Balok Isometrik (Bikin Efek 2.5D Ala Thaloria)
+    function drawBox(gx, gy, w, d, h, topCol, leftCol, rightCol, z = 0) {
+      const p0 = iso(gx, gy, z);
+      const p1 = iso(gx + w, gy, z);
+      const p2 = iso(gx + w, gy + d, z);
+      const p3 = iso(gx, gy + d, z);
+
+      const t0 = iso(gx, gy, z + h);
+      const t1 = iso(gx + w, gy, z + h);
+      const t2 = iso(gx + w, gy + d, z + h);
+      const t3 = iso(gx, gy + d, z + h);
+
+      // Sisi kiri
+      ctx.fillStyle = leftCol;
+      ctx.beginPath();
+      ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+      ctx.closePath(); ctx.fill();
+
+      // Sisi kanan
+      ctx.fillStyle = rightCol;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y);
+      ctx.closePath(); ctx.fill();
+
+      // Sisi atas
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
+      ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Gambar Tile Lantai
+    function drawTile(gx, gy, color) {
+      const p0 = iso(gx, gy);
+      const p1 = iso(gx + 1, gy);
+      const p2 = iso(gx + 1, gy + 1);
+      const p3 = iso(gx, gy + 1);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Gambar Latar Rumah Pudar (Background City Ala Thaloria)
+    function drawGhostHouse(x, y, s = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = '#d3ddd3';
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(50, 25); ctx.lineTo(50, 65); ctx.lineTo(0, 40);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c4d0c4';
+      ctx.beginPath();
+      ctx.moveTo(50, 25); ctx.lineTo(100, 0); ctx.lineTo(100, 40); ctx.lineTo(50, 65);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#b9c6b9';
+      ctx.beginPath();
+      ctx.moveTo(50, -35); ctx.lineTo(108, 0); ctx.lineTo(50, 28); ctx.lineTo(-8, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // Gambar Rumah / Kafe Jepang Utama
+    function drawCafeHouse() {
+      // Dinding utama
+      drawBox(2.2, 0.8, 4.6, 3.2, 58, '#fff', '#fef3c7', '#fde68a');
+      // Pintu & Jendela depan (sisi kanan-depan)
+      const door = iso(4.1, 4.0);
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.moveTo(door.x, door.y);
+      ctx.lineTo(door.x + 18, door.y - 9);
+      ctx.lineTo(door.x + 18, door.y - 42);
+      ctx.lineTo(door.x, door.y - 33);
+      ctx.closePath(); ctx.fill();
+
+      // Jendela hangat
+      const win1 = iso(2.7, 4.0);
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.moveTo(win1.x, win1.y - 16);
+      ctx.lineTo(win1.x + 22, win1.y - 27);
+      ctx.lineTo(win1.x + 22, win1.y - 45);
+      ctx.lineTo(win1.x, win1.y - 34);
+      ctx.closePath(); ctx.fill();
+
+      // Atap Limas Khas Jepang (Cokelat Hangat)
+      const rTop = iso(4.5, 2.4, 96);
+      const r0 = iso(1.9, 0.5, 56);
+      const r1 = iso(7.1, 0.5, 56);
+      const r2 = iso(7.1, 4.3, 56);
+      const r3 = iso(1.9, 4.3, 56);
+
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#9a3412';
+      ctx.beginPath(); ctx.moveTo(r3.x, r3.y); ctx.lineTo(r2.x, r2.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c2410c';
+      ctx.beginPath(); ctx.moveTo(r2.x, r2.y); ctx.lineTo(r1.x, r1.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6c2710';
+      ctx.beginPath(); ctx.moveTo(r0.x, r0.y); ctx.lineTo(r3.x, r3.y); ctx.lineTo(rTop.x, rTop.y); ctx.closePath(); ctx.fill();
+
+      // Papan nama kafe
+      const sign = iso(4.5, 4.05, 50);
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(sign.x - 42, sign.y - 12, 84, 18);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sign.x - 42, sign.y - 12, 84, 18);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KAFE NIHONGOKUY', sign.x, sign.y);
+    }
+
+    // Pohon Sakura
+    function drawSakura(gx, gy) {
+      const p = iso(gx, gy);
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(p.x - 4, p.y - 28, 8, 30);
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 38, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath(); ctx.arc(p.x - 10, p.y - 34, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x + 11, p.y - 34, 12, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Pagar Kayu Isometrik
+    function drawFence() {
+      for (let i = 0; i < GRID_SIZE; i++) {
+        if (i !== 4) drawBox(i + 0.1, 0, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
+        drawBox(0, i + 0.1, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
+        drawBox(GRID_SIZE - 0.15, i + 0.1, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
+        if (i !== 4) drawBox(i + 0.1, GRID_SIZE - 0.15, 0.15, 0.15, 22, '#b45309', '#92400e', '#78350f');
+      }
+    }
+
+    // Karakter & NPC
+    const player = { x: 4.5, y: 6.5, tx: 4.5, ty: 6.5, name: 'Kamu', bubble: '', bubbleTimer: 0 };
+    const sensei = { x: 6.2, y: 5.5, name: 'Sora Sensei', bubble: 'いらっしゃいませ！' };
+
+    function drawCharacter(ch, shirtColor) {
+      const p = iso(ch.x, ch.y);
+      // Bayangan
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+      // Badan
+      ctx.fillStyle = shirtColor;
+      ctx.beginPath(); ctx.roundRect(p.x - 8, p.y - 22, 16, 18, 5); ctx.fill();
+      // Kepala
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 30, 10, 0, Math.PI * 2); ctx.fill();
+      // Mata
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(p.x - 4, p.y - 32, 2.5, 3);
+      ctx.fillRect(p.x + 2, p.y - 32, 2.5, 3);
+      // Name tag
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.beginPath(); ctx.roundRect(p.x - 24, p.y + 8, 48, 14, 6); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ch.name, p.x, p.y + 18);
+
+      // Chat Bubble
+      if (ch.bubble) {
+        ctx.font = 'bold 11px sans-serif';
+        const tw = ctx.measureText(ch.bubble).width + 22;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.roundRect(p.x - tw/2, p.y - 68, tw, 24, 10); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+        ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.fillText(ch.bubble, p.x, p.y - 52);
+      }
+    }
+
+    // Loop Animasi Utama
+    let t = 0;
+    function render() {
+      t += 0.03;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      // Latar Kota Pudar
+      drawGhostHouse(window.innerWidth * 0.05, window.innerHeight * 0.12, 1.1);
+      drawGhostHouse(window.innerWidth * 0.72, window.innerHeight * 0.10, 1.2);
+      drawGhostHouse(window.innerWidth * 0.80, window.innerHeight * 0.42, 0.9);
+      drawGhostHouse(window.innerWidth * 0.02, window.innerHeight * 0.45, 0.95);
+
+      // Sisi Tebing Tanah Lahan
+      const b0 = iso(0, GRID_SIZE), b1 = iso(GRID_SIZE, GRID_SIZE), b2 = iso(GRID_SIZE, 0);
+      ctx.fillStyle = '#8b5a2b';
+      ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b1.x, b1.y + 18); ctx.lineTo(b0.x, b0.y + 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6f451f';
+      ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b2.x, b2.y + 18); ctx.lineTo(b1.x, b1.y + 18); ctx.closePath(); ctx.fill();
+
+      // Lantai Rumput Checkerboard
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
+        for (let gy = 0; gy < GRID_SIZE; gy++) {
+          let col = (gx + gy) % 2 === 0 ? '#86efac' : '#74e39e';
+          // Jalan setapak
+          if (gx === 4 && gy >= 4) col = '#e7e5e4';
+          // Area parkir/terrace
+          if (gx >= 6 && gx <= 8 && gy >= 6 && gy <= 8) col = '#d6d3d1';
+          // Kolam Koi
+          if (gx >= 1 && gx <= 2 && gy >= 6 && gy <= 7) col = '#38bdf8';
+          drawTile(gx, gy, col);
+        }
+      }
+
+      // Ikan Koi berenang di kolam
+      const koi = iso(1.5 + Math.sin(t) * 0.35, 6.8 + Math.cos(t) * 0.35);
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.ellipse(koi.x, koi.y, 5, 2.5, t, 0, Math.PI * 2); ctx.fill();
+
+      // Pagar & Kafe
+      drawFence();
+      drawCafeHouse();
+
+      // Pohon Sakura
+      drawSakura(1.2, 2.2);
+      drawSakura(8.4, 2.4);
+      drawSakura(1.4, 8.6);
+
+      // Update Gerak Pemain
+      const dx = player.tx - player.x;
+      const dy = player.ty - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.05) {
+        player.x += (dx / dist) * 0.09;
+        player.y += (dy / dist) * 0.09;
+      }
+      if (player.bubbleTimer > 0) {
+        player.bubbleTimer--;
+        if (player.bubbleTimer === 0) player.bubble = '';
+      }
+
+      // Gambar Karakter (urutan kedalaman Y)
+      if (sensei.y < player.y) {
+        drawCharacter(sensei, '#ec4899');
+        drawCharacter(player, '#3b82f6');
+      } else {
+        drawCharacter(player, '#3b82f6');
+        drawCharacter(sensei, '#ec4899');
+      }
+
+      requestAnimationFrame(render);
+    }
+    render();
+
+    // Tap/Klik untuk Jalan
+    canvas.addEventListener('pointerdown', (e) => {
+      const { gx, gy } = screenToIso(e.clientX, e.clientY);
+      if (gx >= 0.4 && gx <= GRID_SIZE - 0.4 && gy >= 4.2 && gy <= GRID_SIZE - 0.4) {
+        player.tx = gx;
+        player.ty = gy;
+      }
     });
 
-    // Chat Bubble & Text-to-Speech Bahasa Jepang
-    let lastText = '';
-    let bubbleTimer = null;
+    // Kontrol Keyboard
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement.id === 'chat-input') return;
+      if (e.key === 'w' || e.key === 'ArrowUp') player.ty = Math.max(4.2, player.ty - 0.7);
+      if (e.key === 's' || e.key === 'ArrowDown') player.ty = Math.min(GRID_SIZE - 0.5, player.ty + 0.7);
+      if (e.key === 'a' || e.key === 'ArrowLeft') player.tx = Math.max(0.5, player.tx - 0.7);
+      if (e.key === 'd' || e.key === 'ArrowRight') player.tx = Math.min(GRID_SIZE - 0.5, player.tx + 0.7);
+    });
+
+    // UI Controls
+    function togglePanel(id) {
+      ['chat-panel', 'emote-panel'].forEach(p => {
+        const el = document.getElementById(p);
+        if (p === id) el.classList.toggle('open');
+        else el.classList.remove('open');
+      });
+    }
 
     function sendChat() {
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-      showBubble(text);
-      input.value = '';
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      player.bubble = txt;
+      player.bubbleTimer = 320;
+      inp.value = '';
+      togglePanel('');
     }
 
-    function sendQuick(text) {
-      showBubble(text);
-      speakJP(text);
-    }
-
-    function showBubble(text) {
-      lastText = text;
-      const b = document.getElementById('my-bubble');
-      document.getElementById('my-bubble-text').textContent = text;
-      b.style.display = 'flex';
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => { b.style.display = 'none'; }, 7000);
-    }
-
-    function speakBubble() {
-      if (lastText) speakJP(lastText);
+    function quickSay(txt) {
+      player.bubble = txt;
+      player.bubbleTimer = 320;
+      speakJP(txt);
+      togglePanel('');
     }
 
     function speakJP(text) {
@@ -414,12 +553,19 @@
       window.speechSynthesis.speak(u);
     }
 
-    // Bank Soal Kuis Mini-Game (Gampang kamu tambah tiap minggu!)
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href);
+      player.bubble = 'Link disalin! 🔗';
+      player.bubbleTimer = 180;
+    }
+
+    // Bank Soal Kuis
+    let yen = 150, currentQ = null;
     const questions = {
       N5: [
         { jp: '食べる (たべる)', ans: 'Makan', opts: ['Makan', 'Minum', 'Tidur'] },
-        { jp: '飲む (のむ)', ans: 'Minum', opts: ['Pergi', 'Minum', 'Baca'] },
-        { jp: 'ありがとう', ans: 'Terima kasih', opts: ['Maaf', 'Terima kasih', 'Permisi'] }
+        { jp: 'ありがとう', ans: 'Terima kasih', opts: ['Maaf', 'Terima kasih', 'Permisi'] },
+        { jp: '水 (みず)', ans: 'Air', opts: ['Api', 'Air', 'Angin'] }
       ],
       N4: [
         { jp: '頑張ってください', ans: 'Semangat ya!', opts: ['Hati-hati', 'Semangat ya!', 'Sampai jumpa'] },
@@ -431,42 +577,37 @@
       ]
     };
 
-    let currentQ = null;
     function openQuiz(level) {
+      document.querySelectorAll('.lvl-btn').forEach(b => b.classList.toggle('active', b.textContent === level));
       const list = questions[level];
       currentQ = list[Math.floor(Math.random() * list.length)];
-      document.getElementById('quiz-title').textContent = `Kuis Meja ${level}`;
+      document.getElementById('quiz-title').textContent = `Kuis Kotoba ${level}`;
       document.getElementById('quiz-jp').textContent = currentQ.jp;
       document.getElementById('quiz-feedback').textContent = '';
-      const optsDiv = document.getElementById('quiz-opts');
-      optsDiv.innerHTML = '';
-      currentQ.opts.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'opt-btn';
-        btn.textContent = opt;
-        btn.onclick = () => checkAns(opt);
-        optsDiv.appendChild(btn);
+      const opts = document.getElementById('quiz-opts');
+      opts.innerHTML = '';
+      currentQ.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = o;
+        b.onclick = () => {
+          const fb = document.getElementById('quiz-feedback');
+          if (o === currentQ.ans) {
+            yen += 50;
+            document.getElementById('yen').textContent = yen;
+            fb.style.color = '#16a34a';
+            fb.textContent = 'Benar! +50 Yen 🎉';
+          } else {
+            fb.style.color = '#dc2626';
+            fb.textContent = `Kurang tepat: ${currentQ.ans}`;
+          }
+        };
+        opts.appendChild(b);
       });
       document.getElementById('quiz-modal').style.display = 'flex';
       speakJP(currentQ.jp.split(' ')[0]);
     }
-
-    function checkAns(opt) {
-      const fb = document.getElementById('quiz-feedback');
-      if (opt === currentQ.ans) {
-        yen += 50;
-        document.getElementById('yen').textContent = yen;
-        fb.style.color = '#4ade80';
-        fb.textContent = 'Benar! +50 Yen 🎉';
-      } else {
-        fb.style.color = '#f87171';
-        fb.textContent = `Kurang tepat, jawabannya: ${currentQ.ans}`;
-      }
-    }
-
-    function closeQuiz() {
-      document.getElementById('quiz-modal').style.display = 'none';
-    }
+    function closeQuiz() { document.getElementById('quiz-modal').style.display = 'none'; }
   </script>
 </body>
 </html>
